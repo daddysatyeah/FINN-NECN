@@ -10,7 +10,10 @@ if (!existsSync(new URL('../dist/index.html', import.meta.url))) {
 const sandbox = await startReportingFixture({ activity: true, previewTurnstile: true })
 let browser
 try {
-  browser = await chromium.launch({ headless: false })
+  browser = await chromium.launch({
+    headless: false,
+    ...(process.argv.includes('--chrome') ? { channel: 'chrome' } : {}),
+  })
   const context = await browser.newContext()
   const session = await sandbox.session(accounts.a)
   await context.addCookies([{
