@@ -1,0 +1,20 @@
+.report-action {
+  display: flex;
+  width: 100%;
+  min-height: 3.625rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: 1rem;
+  padding: .875rem 1.375rem;
+  border: 1px solid var(--ink);
+  border-radius: 100px;
+  background: var(--ink);
+  color: var(--white);
+  text-align: start;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.report-action svg { flex: none; }
+.report-action-outline { background: transparent; color: var(--ink); }

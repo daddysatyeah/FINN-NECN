@@ -1,0 +1,50 @@
+.campus-pane { display: grid; min-width: 0; margin: 1rem 0; gap: .875rem; overflow-wrap: anywhere; }
+.campus-pane p, .campus-pane h2 { margin: 0; }
+.campus-pane h2 { font-size: clamp(1.125rem, 4vw, 1.5rem); letter-spacing: -.025em; }
+.profile-heading { display: grid; justify-items: center; gap: .5rem; }
+.guest-profile-icon { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--secondary); }
+.profile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--secondary);
+  border-radius: .9rem; margin: 0; padding: .75rem .25rem; text-align: center; }
+.profile-stats > div { display: flex; flex-direction: column-reverse; min-width: 0; }
+.profile-stats > div + div { border-inline-start: 1px solid var(--line); }
+.profile-stats dt { font-size: .775rem; color: var(--muted); }
+.profile-stats dd { font-weight: 800; font-size: 1.325rem; margin: 0; }
+.campus-rows { display: grid; }
+.campus-rows a { display: flex; min-height: 2.75rem; align-items: center; justify-content: space-between;
+  gap: .65rem; padding-block: .45rem; border-bottom: 1px solid var(--line); }
+.campus-rows a:hover { text-decoration: underline; }
+.campus-rows svg { width: .9rem; height: .9rem; flex: none; }
+.campus-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.campus-tabs a { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 100px;
+  min-height: 2.75rem; padding: .35rem .9rem; font-size: .875rem; }
+.campus-tabs a[aria-current="page"] { background: var(--ink); color: var(--white); }
+.campus-list { padding: 0; margin: 0; list-style: none; }
+.campus-list li { border-bottom: 1px solid var(--line); display: grid; padding-block: .65rem; gap: .2rem; }
+.campus-list li > a { text-decoration: underline; min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 700; }
+.campus-list :is(span,time) { font-size: .8125rem; color: var(--muted); }
+.campus-list .item-text-button { justify-self: start; }
+.campus-pager { display: flex; gap: .5rem; }
+.campus-alerts { display: grid; gap: .55rem; padding: .8rem; border-radius: .85rem; background: var(--secondary); }
+.campus-alerts label, .campus-check { display: flex; gap: .5rem; line-height: 1.3; align-items: center; min-height: 2.75rem; }
+.campus-alerts a { text-decoration: underline; }
+.campus-alerts button { justify-self: start; }
+.campus-alerts .account-signout, .campus-pane .account-signout { min-height: 2.75rem; }
+.campus-signin { display: inline-flex; align-items: center; }
+.avatar-picker { text-align: start; margin-block: 1.35rem; gap: 1.2rem; }
+.avatar-picker fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.avatar-picker legend { padding: 0; margin-block-end: .65rem; font-weight: 750; }
+.avatar-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.5rem, 2vw, .9rem); }
+.avatar-choice { position: relative; display: grid; place-items: center; align-content: center; gap: .75rem;
+  padding: clamp(1.4rem, 3vw, 1.9rem) clamp(.55rem, 2vw, .9rem) .9rem; border: 1.5px solid var(--line);
+  border-radius: 1.2rem; background: var(--white); font-weight: 750; cursor: pointer; }
+.avatar-choice:hover, .avatar-choice:has(input:checked) { border-color: var(--ink); }
+.avatar-choice:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+.avatar-choice input { position: absolute; inset: .65rem .65rem auto auto; margin: 0; accent-color: var(--ink); }
+.avatar-choice input:focus-visible { outline: none; }
+.avatar-choice img { width: min(100%, 10rem); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: .75rem; }
+.avatar-visibility .campus-check { justify-content: start; font-size: .86rem; }
+.avatar-visibility input { accent-color: var(--ink); }
+.avatar-save { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; }
+.avatar-save p { margin: 0; color: var(--muted); font-size: .85rem; }
+.campus-account summary { min-height: 2.75rem; align-content: center; cursor: pointer; }
+.campus-pane :is(a,button,input,select,summary):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

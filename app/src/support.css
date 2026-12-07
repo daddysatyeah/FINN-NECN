@@ -1,0 +1,37 @@
+.support-help { display: grid; gap: .75rem; margin: .75rem 0; min-width: 0; text-align: start; }
+.support-shortcuts { display: flex; flex-wrap: wrap; gap: .35rem; }
+.support-shortcuts button {
+  min-height: 2.75rem; border-radius: 100px; padding: .375rem .7rem; color: var(--ink);
+  background: var(--white); font: inherit; font-size: .85rem; border: 1px solid var(--line); cursor: pointer;
+}
+.support-shortcuts button[aria-pressed="true"] { color: var(--white); background: var(--ink); }
+.support-answer:empty { display: none; }
+.support-answer p { margin: 0; line-height: 1.5; }
+.support-answer h3 { font-size: .95rem; margin: 0 0 .3rem; }
+.support-answer a, .moderation-list a { text-decoration: underline; }
+.support-ask { display: flex; min-width: 0; gap: .4rem; }
+.support-ask input, .moderation-form :is(input, textarea, select) {
+  min-width: 0; min-height: 2.75rem; padding: .4rem .6rem; border-radius: .65rem;
+  border: 1px solid var(--line); background: var(--white); color: var(--ink); font: inherit;
+}
+.support-ask input { flex: 1; }
+.support-reports { margin: .125rem 0 .5rem; padding: 0; list-style: none; }
+.support-reports li { display: grid; gap: .15rem; padding: .3rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.support-reports li span { color: var(--muted); font-size: .85rem; }
+.moderation-list { display: grid; gap: .65rem; text-align: start; overflow-wrap: anywhere; }
+.moderation-list h2, .moderation-list h3, .moderation-list p { margin: 0 0 .375rem; }
+.moderation-list h2 { font-size: 1.2rem; }
+.moderation-list h3 { font-size: 1.05rem; }
+.moderation-list ul { padding-inline-start: 1.15rem; }
+.moderation-restriction, .moderation-decision { border-bottom: 1px solid var(--line); padding: .55rem 0; }
+.moderation-restriction { background: var(--secondary); border-radius: .75rem; padding: .65rem; }
+.moderation-list summary { min-height: 2.75rem; align-content: center; cursor: pointer; }
+.moderation-form { display: grid; gap: .6rem; margin: .5rem 0 .8rem; }
+.moderation-form label { display: grid; gap: .2rem; }
+.moderation-form textarea { min-height: 4.5rem; resize: vertical; }
+.moderation-form button { justify-self: start; }
+.moderation-list :is(a,button,input,textarea,select,summary):focus-visible {
+  outline: 2px solid var(--blue); outline-offset: 2px;
+}
+.support-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.support-actions a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

@@ -1,0 +1,30 @@
+.personal-tags { display: grid; gap: 1.2rem; margin-block: 1.5rem; text-align: left; min-width: 0; }
+.personal-tags h2 { margin: 0; font-size: 1.24rem; letter-spacing: -.035em; }
+.personal-tags p, .tag-finder p { margin: 0; line-height: 1.5; }
+.tag-create, .tag-library, .tag-export, .tag-confirm { display: grid; gap: .65rem; min-width: 0; }
+.tag-create { padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+.tag-create label, .tag-editions legend { font-weight: 750; font-size: .9rem; }
+.tag-create p, .tag-export p, .tag-row span { color: var(--muted); font-size: .88rem; }
+.tag-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.tag-control { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.75rem;
+  border-radius: 100px; border: 1px solid var(--line); padding: .45rem .85rem; background: var(--white); color: var(--ink);
+  font: inherit; font-weight: 750; font-size: .85rem; text-decoration: none; cursor: pointer; }
+.tag-control:disabled { opacity: .55; cursor: default; }
+.tag-control:focus-visible, .tag-control:has(input:focus-visible), .tag-print summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.tag-create input { min-width: min(12rem,100%); flex: 1; border-radius: .65rem; border: 1px solid var(--line); background: var(--white);
+  color: var(--ink); font: inherit; min-height: 2.75rem; padding: .5rem .65rem; }
+.tag-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.tag-list > li { border-bottom: 1px solid var(--line); padding-block: .6rem; }
+.tag-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .85rem; }
+.tag-row > div:first-child { display: grid; gap: .1rem; min-width: 0; overflow-wrap: anywhere; }
+.tag-row strong { font-size: .97rem; }
+.tag-confirm, .tag-export { padding-top: .8rem; }
+.tag-export img { display: block; width: 100%; height: auto; max-width: 550px; }
+.tag-export .tag-compact-art { max-width: 320px; border: 1px solid var(--line); }
+.tag-editions { min-width: 0; border: 0; padding: 0; margin: 0; }
+.tag-editions legend { margin-bottom: .3rem; padding: 0; }
+.tag-editions input { accent-color: var(--ink); }
+.tag-print summary { cursor: pointer; min-height: 2.75rem; line-height: 2.75rem; font-size: .88rem; font-weight: 750; }
+.tag-print p + p { margin-top: .4rem; }
+.tag-finder { display: grid; justify-items: center; gap: 1.15rem; max-width: 28rem; margin: 1.5rem auto; }
+.tag-primary { background: var(--ink); color: var(--white); }

@@ -1,0 +1,78 @@
+@property --finn-x { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --finn-y { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --finn-press { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+:where(a[href], button, summary, label, [role='button'], [role='tab']) { -webkit-tap-highlight-color: transparent; }
+[data-finn-position='relative'] { position: relative; }
+
+[data-finn-motion='surface'] {
+  isolation: isolate;
+  pointer-events: none;
+  transform: translate(var(--finn-x), var(--finn-y)) scale(var(--finn-press));
+  transition: --finn-x 235ms cubic-bezier(.17,.85,.35,1),
+    --finn-y 235ms cubic-bezier(.17,.85,.35,1), --finn-press 235ms cubic-bezier(.17,.85,.35,1);
+}
+
+/* Cancel the paint transform on the transparent pointer surface. The native
+   control still receives the click, focus and keyboard activation. */
+[data-finn-motion='surface']::after {
+  position: absolute;
+  z-index: 1;
+  inset: var(--finn-border, 0);
+  border-radius: inherit;
+  pointer-events: auto;
+  transform: scale(calc(1 / var(--finn-press))) translate(calc(-1 * var(--finn-x)), calc(-1 * var(--finn-y)));
+  content: '';
+}
+
+label[data-finn-motion='surface'] > input:is([type='radio'],[type='checkbox']) {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+  translate: calc(-1 * var(--finn-x)) calc(-1 * var(--finn-y));
+}
+
+label.avatar-choice[data-finn-motion='surface'] > input { position: absolute; }
+
+[data-finn-motion='surface'][data-finn-active] { transition-duration: 118ms; }
+
+[data-finn-motion='surface']:where(button.report-action:not(.report-action-outline), button.hero-primary, button.account-button[type='submit']:not(.support-ask button))::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--blue);
+  clip-path: ellipse(var(--finn-ink-width, 0%) var(--finn-ink-height, 0%) at var(--origin-x,50%) var(--origin-y,50%));
+  transition: clip-path 315ms cubic-bezier(.19,.66,.25,1);
+  content: '';
+  pointer-events: none;
+}
+
+[data-finn-motion='surface'][data-liquid]:not(:disabled,[aria-disabled='true']) {
+  --finn-ink-width: 150%;
+  --finn-ink-height: 235%;
+  color: var(--white);
+  transition-property: --finn-x, --finn-y, --finn-press, color;
+  transition-duration: 118ms, 118ms, 118ms, 0ms;
+  transition-delay: 0ms, 0ms, 0ms, 80ms;
+}
+[data-finn-motion='surface'][data-liquid] :where(span,strong,small) { color: inherit; }
+
+[data-finn-motion='surface'][data-touch] {
+  transition-timing-function: linear(0,.56 18%,.89 36%,1.035 61%,1.014 78%,1);
+}
+[data-finn-motion='surface'][data-touch]::before { transition-duration: 150ms; }
+[data-finn-motion='surface'][data-pressed] { --finn-press: .93; transition-duration: 66ms; }
+[data-finn-motion='surface']:is(:disabled,[aria-disabled='true']) { transform: none; transition: none; }
+[data-finn-motion='surface']:is(:disabled,[aria-disabled='true'])::before,
+[data-finn-motion='surface']:is(:disabled,[aria-disabled='true'])::after { content: none; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  [data-finn-motion='surface'], [data-finn-motion='surface'][data-finn-active],
+  [data-finn-motion='surface'][data-liquid]:not(:disabled,[aria-disabled='true']),
+  [data-finn-motion='surface']::before {
+    transform: none;
+    transition: none;
+  }
+  [data-finn-motion='surface']::after { transform: none; }
+  label[data-finn-motion='surface'] > input:is([type='radio'],[type='checkbox']) { translate: none; }
+}

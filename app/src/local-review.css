@@ -1,0 +1,11 @@
+.local-review-queue ul { list-style: none; padding: 0; }
+.local-review-queue li { margin-block: .5rem; }
+.local-review-queue button { overflow-wrap: anywhere; text-align: start; }
+.local-review-case h2, .local-review-case dd { overflow-wrap: anywhere; }
+.local-review-case dt { font-weight: 600; }
+.local-review-case dd { margin: 0 0 .75rem; white-space: pre-wrap; }
+.local-review-case figure { margin: 1rem 0; }
+.local-review-case img { display: block; max-width: 100%; max-height: 32rem; object-fit: contain; }
+.local-review-case fieldset { border: 0; min-width: 0; padding: 0; display: grid; gap: .75rem; }
+.local-review-case .local-review-confirm { display: flex; align-items: baseline; gap: .625rem; }
+.local-review-case .local-review-confirm input { width: auto; }
