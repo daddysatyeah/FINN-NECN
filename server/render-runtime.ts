@@ -1,6 +1,6 @@
 export function renderRuntime(env: NodeJS.ProcessEnv) {
   if (env.RENDER !== 'true') return undefined
-  if (env.RENDER_SERVICE_TYPE !== 'web' || env.RENDER_CPU_COUNT !== '0.5') {
+  if (env.RENDER_SERVICE_TYPE !== 'web' || env.RENDER_CPU_COUNT !== '0.15') {
     const type = ['web', 'pserv', 'cron', 'worker', 'static'].includes(env.RENDER_SERVICE_TYPE ?? '') ? env.RENDER_SERVICE_TYPE : env.RENDER_SERVICE_TYPE === undefined ? 'missing' : 'unexpected'
     const cpu = /^\d{1,3}(?:\.\d{1,6})?$/.test(env.RENDER_CPU_COUNT ?? '') ? env.RENDER_CPU_COUNT : env.RENDER_CPU_COUNT === undefined ? 'missing' : 'unexpected'
     throw new Error(`The Render ingress configuration requires a Free web service. (service type: ${type}; CPU count: ${cpu})`)
