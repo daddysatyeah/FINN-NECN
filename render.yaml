@@ -18,6 +18,8 @@ services:
         value: skip
       - key: FINN_DATABASE_URL
         sync: false
+      - key: SUPABASE_CA_CERT_PATH
+        value: /etc/secrets/supabase-ca.crt
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
