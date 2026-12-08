@@ -2,9 +2,9 @@ name: Quality checks
 
 on:
   push:
-    branches: [main, mission-100-hardening]
+    branches: [main, codex/render-free]
   pull_request:
-    branches: [main]
+    branches: [main, codex/render-free]
   workflow_dispatch:
 
 permissions:
