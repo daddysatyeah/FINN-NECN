@@ -1,19 +1,14 @@
 import type { IncomingMessage } from 'node:http'
 import { normalizeSupportQuestion, supportQuestionLimit, unsafeSupportQuestion } from '../shared/support.ts'
 import type { SupportLanguage } from '../shared/support.ts'
-import { HttpError, readBody } from './http.ts'
+import { HttpError, readJson } from './http.ts'
 import { isSupportFact } from './support-facts.ts'
 
 export async function readSupportQuestion(request: IncomingMessage) {
-  if (request.headers['content-type']?.split(';', 1)[0] !== 'application/json') {
-    throw new HttpError(415, 'unsupported_content_type')
-  }
-  const body = await readBody(request, 4096)
-  let value: Record<string, unknown>
-  try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) } catch {
-    throw new HttpError(400, 'invalid_question')
-  }
-  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).sort().join(',') !== 'context,question' ||
+  const input = await readJson(request, 4096, 'invalid_question')
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new HttpError(400, 'invalid_question')
+  const value = input as Record<string, unknown>
+  if (Object.keys(value).sort().join(',') !== 'context,question' ||
     typeof value.question !== 'string' || (value.context !== null && !isSupportFact(value.context))) {
     throw new HttpError(400, 'invalid_question')
   }
