@@ -35,3 +35,5 @@ Render supplies `PORT`, `RENDER_EXTERNAL_URL`, `RENDER`, `RENDER_SERVICE_TYPE`, 
 ## Native model check
 
 `node scripts/check-render-siglip.mjs` runs the pinned CPU model with the application loaded, verifies finite image and text embeddings, and reports real latency and peak memory. The public-branch GitHub check uses an offline Linux container for inference, capped at 0.1 CPU and 512,000,000 bytes. This checks one small workload. Actual Render performance under concurrent uploads, QR generation and authorised review remains a separate verification gate.
+
+The Linux check passed. Peak cgroup memory was 411,987,968 bytes and peak process RSS was 503,128,064 bytes. Model load took 13.508 s. The first text and image inference took 10.593 s after loading, and the next image took 2.898 s. The fixture used one synthetic object image, a text prompt, and the same web process. It made no provider calls. The web-service start command leaves the worker off pending target-host concurrency measurements. [Linux check](https://github.com/daddysatyeah/FINN-NECN/actions/runs/47967039068)
