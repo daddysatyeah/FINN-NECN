@@ -63,11 +63,11 @@ export function FoundGallery({ unavailable, heading }: { unavailable: string; he
       <form className="gallery-search" role="search" onSubmit={search}>
         <input key={q} type="search" name="q" aria-label="Search found items" placeholder="Search items" defaultValue={q} maxLength={100} />
         <button type="submit" aria-label="Search"><Icon name="browse" /></button>
-        <button type="button" aria-label="Search by photo" aria-expanded={showPhotoState} onClick={() => setPhotoState((value) => !value)}>
+        <button type="button" aria-label="Search by photo" aria-expanded={showPhotoState} aria-controls="gallery-photo-search-status" onClick={() => setPhotoState((value) => !value)}>
           <Icon name="camera" />
         </button>
       </form>
-      {showPhotoState && <p role="status">Photo search is unavailable. You can search by text.</p>}
+      <p id="gallery-photo-search-status" role="status" hidden={!showPhotoState}>{showPhotoState ? 'Photo search is unavailable. You can search by text.' : ''}</p>
       <div className="gallery-options">
         <span aria-live="polite">{result.kind === 'available' ? `${result.value.total} ${result.value.total === 1 ? 'item' : 'items'}` : ''}</span>
         <select aria-label="Sort" value={sort} onChange={(event) => {
@@ -89,7 +89,7 @@ export function FoundGallery({ unavailable, heading }: { unavailable: string; he
             <ul className="found-grid">
               {result.value.items.map((item) => <li key={item.slug}>
                 <Link to={`/reports/${item.slug}`}>
-                  <ItemPhoto src={item.photoOrdinal === null ? null : imagePath(item.slug, item.photoOrdinal) + '?size=thumb'} alt="" />
+                  <ItemPhoto key={item.photoOrdinal} src={item.photoOrdinal === null ? null : imagePath(item.slug, item.photoOrdinal) + '?size=thumb'} alt="" />
                   <strong>{item.name}</strong><span>{item.custody}</span>
                 </Link>
               </li>)}
@@ -112,7 +112,7 @@ function FoundDetail({ report, heading, reload }: { report: PublicReport; headin
           src={active === undefined ? null : imagePath(report.slug, active)}
           preview={active === undefined ? undefined : imagePath(report.slug, active) + '?size=thumb'}
           alt={report.name ?? 'Found item'} />
-        {photos.length > 1 && <div className="photo-options" aria-label="Item photos">
+        {photos.length > 1 && <div className="photo-options" role="group" aria-label="Item photos">
           {photos.map((ordinal, index) => <button key={ordinal} type="button" aria-label={`Photo ${index + 1}`}
             aria-pressed={ordinal === active} onClick={() => setSelected(ordinal)}>{index + 1}</button>)}
         </div>}
