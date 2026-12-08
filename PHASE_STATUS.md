@@ -15,3 +15,9 @@
 - **BLOCKED** — Production rollout still needs managed HTTPS and Turnstile reliability, authorised review and dispute decisions, retention and erasure approval, an off-host restore rehearsal, target-host native worker verification and physical push and QR checks.
 - **DEFERRED** — Migration 0022, automatic AI match alerts, public gallery photo search and external analytics. Phase 09.7 remains cancelled.
 - **NOT RUN** — New hosted verification, live Web Push, physical QR testing and application deployment. Additional cost ₹0.
+
+## Render Free preparation
+
+- **PASS** — The Render profile uses the normal interactive app and verifies the assigned HTTPS host, injected port and the Free web service setting. The public edge check rejects missing, invalid or repeated client-IP headers. Tests covered the health exception, rate isolation, secure OAuth cookies, replay rejection and unauthorized writes.
+- **PASS** — A native co-resident Windows smoke test returned authentic image and text embeddings. Peak process RSS was 427,778,048 bytes. Load took 3.080 s, the first text plus image pass took 3.100 s, and a warm image pass took 0.475 s. The public-branch Linux check covers the stricter 512,000,000-byte and 0.1 CPU test.
+- **PENDING** — No hosted Render service was provisioned. Live ingress, the isolated database and media credentials, Google consent, Managed Turnstile on the final hostname, reviewer approval and operational worker placement still require verification. The web process leaves model weights and workers off. Additional spend ₹0.

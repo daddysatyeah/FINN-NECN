@@ -35,6 +35,7 @@ type Dependencies = {
   media: PrivateMedia
   rateSecret: Buffer
   proxyKey?: Buffer
+  renderClientAddress?: (request: IncomingMessage) => string
   renewalKey?: Buffer
   pushPublicKey?: string
   supportProvider?: SupportProvider
@@ -60,6 +61,7 @@ function rejectTaggedReport(result: TaggedReportAccess | null): never {
 export function createApp(settings: Dependencies) {
   const { origin, store, google, media, verifyChallenge } = settings
   const secure = origin.protocol === 'https:'
+  const resolveAddress = settings.renderClientAddress ?? ((request: IncomingMessage) => clientAddress(request, settings.proxyKey))
   const sessionName = secure ? '__Host-finn_session' : 'finn_session'
   const flowName = secure ? '__Host-finn_oauth' : 'finn_oauth'
   const pushName = secure ? '__Host-finn_push_device' : 'finn_push_device'
@@ -72,7 +74,7 @@ export function createApp(settings: Dependencies) {
   }
 
   function addressKey(request: IncomingMessage) {
-    return createHmac('sha256', settings.rateSecret).update(clientAddress(request, settings.proxyKey)).digest('hex')
+    return createHmac('sha256', settings.rateSecret).update(resolveAddress(request)).digest('hex')
   }
 
   async function challenge(token: unknown, action: ChallengeAction) {
@@ -666,7 +668,11 @@ export function createApp(settings: Dependencies) {
     const url = new URL(request.url ?? '/', origin)
     const method = request.method ?? 'GET'
     if (url.origin !== origin.origin || request.headers.host !== origin.host) throw new HttpError(400, 'invalid_host')
-    if (settings.proxyKey) clientAddress(request, settings.proxyKey)
+    // Render health probes can come from the platform without the public edge header.
+    if (settings.renderClientAddress && method === 'GET' && request.url === '/api/health') {
+      return json(response, 200, { available: true })
+    }
+    if (settings.proxyKey || settings.renderClientAddress) resolveAddress(request)
 
     const path = url.pathname
     if (/^\/review\/*$/.test(path)) await requireLocalReviewer(request)

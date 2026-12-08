@@ -1,0 +1,29 @@
+name: Render native feasibility
+on:
+  push:
+    branches: [codex/render-free]
+    paths:
+      - .github/workflows/render-native.yml
+      - scripts/check-render-siglip.mjs
+      - server/matching/**
+      - package-lock.json
+
+permissions:
+  contents: read
+
+jobs:
+  linux-cap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build FINN and verify the pinned CPU model
+        run: |
+          docker run --rm -e ONNXRUNTIME_NODE_INSTALL=skip -v "$PWD:/finn" -w /finn node:24.22.1-bookworm-slim \
+            sh -c 'npm ci --include=dev --no-audit --no-fund && npm run build && node --test tests/render.server.mjs && npm run matching:model'
+      - name: Run native inference at the Render Free CPU and memory limits
+        run: |
+          docker run --rm --network none --cpus 0.1 --memory 512000000 --memory-swap 512000000 \
+            -v "$PWD:/finn:ro" -w /finn node:24.22.1-bookworm-slim node scripts/check-render-siglip.mjs --require-linux-cap

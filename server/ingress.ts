@@ -15,6 +15,14 @@ function normalizeIp(value: string) {
   return [upper >> 8, upper & 255, lower >> 8, lower & 255].join('.')
 }
 
+// This header is trusted only for the public Cloudflare ingress of a Render Free web service.
+export function renderClientAddress(request: IncomingMessage) {
+  const entries = request.headersDistinct['cf-connecting-ip']
+  const ip = entries?.length === 1 ? normalizeIp(entries[0]) : null
+  if (!ip) throw new HttpError(403, 'invalid_ingress')
+  return ip
+}
+
 export function clientAddress(request: IncomingMessage, proxyKey?: Buffer) {
   const peer = normalizeIp(request.socket.remoteAddress ?? '')
   if (!proxyKey) return peer ?? 'unknown'

@@ -8,6 +8,8 @@ import { servePage } from './static.ts'
 import { configuredPush } from './push-transport.ts'
 import { groqSupport } from './support-provider.ts'
 import { optionalPrivateKey } from './session-renewal.ts'
+import { renderRuntime, rejectRenderTestKeys } from './render-runtime.ts'
+import { renderClientAddress } from './ingress.ts'
 
 function required(name: string) {
   const value = process.env[name]?.trim()
@@ -24,7 +26,8 @@ function configuredUrl(name: string, value: string) {
 }
 
 async function start() {
-  const origin = configuredUrl('FINN_APP_ORIGIN', process.env.FINN_APP_ORIGIN ?? 'http://127.0.0.1:4174')
+  const render = renderRuntime(process.env)
+  const origin = render?.origin ?? configuredUrl('FINN_APP_ORIGIN', process.env.FINN_APP_ORIGIN ?? 'http://127.0.0.1:4174')
   const loopback = origin.hostname === '127.0.0.1' || origin.hostname === 'localhost'
   if ((origin.protocol !== 'https:' && !(loopback && origin.protocol === 'http:')) ||
     origin.username || origin.password || origin.pathname !== '/' || origin.search || origin.hash) {
@@ -42,12 +45,14 @@ async function start() {
   if (!/^[A-Za-z0-9_-]+$/.test(cloud)) throw new Error('CLOUDINARY_CLOUD_NAME is invalid.')
   const media = cloudinaryPrivate(cloud, required('CLOUDINARY_API_KEY'), required('CLOUDINARY_API_SECRET'))
   const turnstileSiteKey = required('TURNSTILE_SITE_KEY')
-  const verifyChallenge = turnstile(required('TURNSTILE_SECRET_KEY'), origin.hostname)
+  const turnstileSecret = required('TURNSTILE_SECRET_KEY')
+  if (render) rejectRenderTestKeys(turnstileSiteKey, turnstileSecret)
+  const verifyChallenge = turnstile(turnstileSecret, origin.hostname)
   const rateSecret = Buffer.from(required('FINN_RATE_LIMIT_SECRET'), 'base64url')
   if (rateSecret.length < 32) throw new Error('FINN_RATE_LIMIT_SECRET needs at least 32 random bytes encoded as base64url.')
   const proxyKey = optionalPrivateKey('FINN_TRUSTED_PROXY_KEY', process.env.FINN_TRUSTED_PROXY_KEY)
   const renewalKey = optionalPrivateKey('FINN_SESSION_RENEWAL_KEY', process.env.FINN_SESSION_RENEWAL_KEY)
-  if (origin.protocol === 'https:' && !proxyKey) throw new Error('HTTPS requires the trusted loopback proxy key.')
+  if (origin.protocol === 'https:' && !render && !proxyKey) throw new Error('HTTPS requires the trusted loopback proxy key.')
   if (proxyKey?.equals(rateSecret) || renewalKey?.equals(rateSecret) || (proxyKey && renewalKey?.equals(proxyKey))) {
     throw new Error('Rate, proxy and renewal keys must be independent.')
   }
@@ -71,16 +76,18 @@ async function start() {
   }
   const app = createApp({ origin, store: createStore(db), google: supabaseGoogle(provider.origin, publishableKey),
     turnstileSiteKey, verifyChallenge, media, rateSecret, proxyKey, renewalKey,
+    ...(render ? { renderClientAddress } : {}),
     servePage: (url, request, response) => servePage(url, request, response, origin), pushPublicKey: push?.publicKey,
     supportProvider: supportKey ? groqSupport(supportKey) : undefined })
   const server = createServer({ headersTimeout: 10_000, requestTimeout: 30_000 }, app)
   server.on('error', () => {
-    console.error('The FINN server could not listen on its loopback port.')
+    console.error('The FINN server could not bind its configured listener.')
     void close()
     process.exitCode = 1
   })
-  const port = origin.protocol === 'https:' ? 4174 : Number(origin.port || 80)
-  server.listen(port, '127.0.0.1', () => console.log(`FINN is listening on loopback port ${port}.`))
+  const port = render?.port ?? (origin.protocol === 'https:' ? 4174 : Number(origin.port || 80))
+  const address = render ? '0.0.0.0' : '127.0.0.1'
+  server.listen(port, address, () => console.log(`FINN is listening on ${address}:${port}.`))
 }
 
 start().catch((error: unknown) => {
