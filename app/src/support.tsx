@@ -113,6 +113,12 @@ export function SupportHelp() {
   const active = useRef<AbortController | null>(null)
   useEffect(() => () => { active.current?.abort() }, [])
 
+  if (import.meta.env.MODE === 'seminar') return <div className="support-help">
+    <p>Live Ask FINN and account actions are unavailable in the seminar showcase.</p>
+    <p>Browse <Link to="/found-items">Found items</Link> or see sample verified returns in <Link to="/campus-heroes">Campus Heroes</Link>.</p>
+    <a href="/seminar-photos">Photo credits</a>
+  </div>
+
   async function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const question = String(new FormData(event.currentTarget).get('question') ?? '').trim()

@@ -1,4 +1,11 @@
-# Publication status
+# December 8 seminar release preparation
+
+- **PASS** — Shared Turnstile distinguishes expired or transient attempts from a misconfigured widget. Interaction-only mode and server-side Siteverify, hostname, action, age and replay checks remain in place. In Chromium, a simulated hostname failure blocked submission, a claim retry preserved evidence, and real Cloudflare dummy verification passed loopback Lost and Found reporting. The claim recovery browser test used disposable verification.
+- **PASS** — Normal and seminar builds, lint, typecheck, 18 focused server tests and 3 Turnstile browser tests passed. The signed-out seminar build passed Chromium at 1440 px and 390 px. It rendered eight cleared gallery photos and 12 sample Campus Heroes. Browser checks made no external requests. The release API denied writes with HTTP 405 and private, OAuth and restricted-artwork paths with HTTP 404. The local Cloud Run environment check verified `0.0.0.0`, an injected port, HTTP 200 and HSTS.
+- **BLOCKED** — Google Cloud Console showed billing disabled on the FINN-NECN project. Cloud Run, public HTTPS and hosted OAuth, Turnstile and database checks were not run. The Linux container and native inference were not executed on this Windows workstation. The authorized fallback leaves Google sign-in, report and claim writes, live AI, private tags and notification workers off. No cloud resources were created. Additional spending was ₹0.
+
+
+## Publication status
 
 - **PASS** — Independent npm lockfile install, build, lint and TypeScript checks. The build emitted a React Router directive warning and exited successfully.
 - **PASS** — 14 focused server tests for tags, QR decoding, authorisation, trusted proxy handling, renewal and logout. Session renewal passed in disposable tests and remains disabled on hosted schema 0021.

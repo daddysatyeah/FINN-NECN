@@ -52,6 +52,7 @@ const destinations = {
 } as const
 
 const unknownPage = { title: 'Page not found', status: 'This page doesn’t exist.' }
+const seminar = import.meta.env.MODE === 'seminar'
 
 const navigation = [
   { to: '/', label: 'Home', icon: 'home' },
@@ -159,7 +160,8 @@ function FinnShell() {
       }}>Skip to content</a>
       <Header />
       <DynamicBar />
-      <main ref={mainContent} id="main-content" className={home ? 'home' : reportKind ? 'report-main'
+      {seminar && <p className="seminar-note">Seminar showcase · Sample data</p>}
+      <main ref={mainContent} id="main-content" className={home ? 'home' : seminar && reportKind ? 'destination' : reportKind ? 'report-main'
         : catalogue ? 'item-main' : heroCard ? 'hero-card-main' : path === '/campus-heroes' ? 'showcase-main'
           : campusPage ? 'destination campus-page' : 'destination'} tabIndex={-1}>
         {home ? (
@@ -181,7 +183,13 @@ function FinnShell() {
           <h1 ref={heading} tabIndex={-1}>{page.title}</h1>
           <p role="status">{page.status || 'This page is unavailable.'}</p>
           <Link className="back-link" to="/"><Icon name="back" />Back to home</Link>
-        </div>}><Suspense fallback={<p role="status">Loading…</p>}>{reportKind ? (
+        </div>}><Suspense fallback={<p role="status">Loading…</p>}>{seminar && !catalogue && path !== '/campus-heroes' && path !== '/help' ? (
+          <div className="destination-content">
+            <h1 ref={heading} tabIndex={-1}>{page.title}</h1>
+            <p>{page === unknownPage ? page.status : 'This showcase is read-only. Sign-in, reporting and account actions are unavailable.'}</p>
+            <Link className="back-link" to="/"><Icon name="back" />Back to home</Link>
+          </div>
+        ) : reportKind ? (
           <ReportAccess key={reportKind} kind={reportKind} title={page.title} unavailable={page.status} heading={heading} />
         ) : heroCard ? <HeroCardPage slug={heroSlug} heading={heading} />
           : verificationCode ? <div className="destination-content">

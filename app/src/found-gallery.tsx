@@ -138,7 +138,8 @@ function FoundDetail({ report, heading, reload }: { report: PublicReport; headin
         {journey.kind === 'unavailable' && <p role="status">Item journey is unavailable.</p>}
       </div>
     </div>
-    <RecoveryActions report={report} refreshItem={() => { reload(); setRevision((value) => value + 1) }} />
+    {import.meta.env.MODE === 'seminar' ? <p>Claims and custody updates are unavailable in this showcase.</p>
+      : <RecoveryActions report={report} refreshItem={() => { reload(); setRevision((value) => value + 1) }} />}
   </>
 }
 

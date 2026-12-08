@@ -16,7 +16,10 @@ type TurnstileApi = {
     size: 'compact' | 'normal'
     callback: (token: string) => void
     'expired-callback': () => void
-    'error-callback': () => void
+    'timeout-callback': () => void
+    'error-callback': (code?: string) => boolean
+    'refresh-expired': 'auto'
+    'refresh-timeout': 'auto'
   }): string
   remove(id: string): void
 }
@@ -26,6 +29,7 @@ declare global {
 }
 
 let widgetScript: Promise<TurnstileApi> | undefined
+const widgetConfigurationErrors = new Set(['110100', '110110', '110200', '400020', '400021', '400070'])
 function loadTurnstile(): Promise<TurnstileApi> {
   if (window.turnstile) return Promise.resolve(window.turnstile)
   if (!widgetScript) {
@@ -56,31 +60,42 @@ export function TurnstileChallenge({ siteKey, action, onToken }: {
   onToken: (token: string | null) => void
 }) {
   const target = useRef<HTMLDivElement>(null)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<'retry' | 'configuration' | null>(null)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let active = true
     let remove: (() => void) | undefined
+    function invalidate(reason: 'retry' | 'configuration' | null) {
+      if (!active) return
+      onToken(null)
+      setFailure(reason)
+    }
     void loadTurnstile().then((widget) => {
       if (!active || !target.current) return
       const id = widget.render(target.current, {
         sitekey: siteKey, action,
         appearance: 'interaction-only',
         size: window.matchMedia('(max-width: 360px)').matches ? 'compact' : 'normal',
-        callback: (token) => { if (active) { setFailed(false); onToken(token) } },
-        'expired-callback': () => { if (active) { setFailed(true); onToken(null) } },
-        'error-callback': () => { if (active) { setFailed(true); onToken(null) } },
+        callback: (token) => { if (active) { setFailure(null); onToken(token) } },
+        'refresh-expired': 'auto',
+        'refresh-timeout': 'auto',
+        'expired-callback': () => invalidate(null),
+        'timeout-callback': () => invalidate('retry'),
+        'error-callback': (code) => {
+          invalidate(widgetConfigurationErrors.has(String(code)) ? 'configuration' : 'retry')
+          return true
+        },
       })
       remove = () => widget.remove(id)
-    }).catch(() => {
-      if (active) { setFailed(true); onToken(null) }
-    })
+    }).catch(() => invalidate('retry'))
     return () => { active = false; remove?.() }
   }, [siteKey, action, onToken, attempt])
-  return <><div ref={target} className="account-challenge" />{failed && <div>
+  return <><div ref={target} className="account-challenge" />
+    {failure === 'configuration' && <p role="status">Verification is unavailable on this site.</p>}
+    {failure === 'retry' && <div>
     <p role="status">Verification needs to be restarted.</p>
     <button className="account-signout" type="button" onClick={() => {
-      setFailed(false)
+      setFailure(null)
       onToken(null)
       setAttempt((previous) => previous + 1)
     }}>Retry verification</button>

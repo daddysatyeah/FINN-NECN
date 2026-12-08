@@ -78,3 +78,5 @@ backups/
 *.dpapi
 .DS_Store
 Thumbs.db
+
+/seminar-data/
