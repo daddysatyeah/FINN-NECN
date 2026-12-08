@@ -78,17 +78,19 @@ export async function readBody(request: IncomingMessage, limit: number) {
   return Buffer.concat(chunks, length)
 }
 
-export async function readProfileInput(request: IncomingMessage) {
-  if (request.headers['content-type']?.split(';', 1)[0] !== 'application/json') {
-    throw new HttpError(415, 'unsupported_content_type')
-  }
-  const body = await readBody(request, 6144)
-  let value: unknown
+export async function readJson(request: IncomingMessage, limit: number, invalidCode: string): Promise<unknown> {
+  const mediaType = request.headers['content-type']?.split(';', 1)[0].trim().toLowerCase()
+  if (mediaType !== 'application/json') throw new HttpError(415, 'unsupported_content_type')
+  const body = await readBody(request, limit)
   try {
-    value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body))
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body))
   } catch {
-    throw new HttpError(400, 'invalid_profile')
+    throw new HttpError(400, invalidCode)
   }
+}
+
+export async function readProfileInput(request: IncomingMessage) {
+  const value = await readJson(request, 6144, 'invalid_profile')
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HttpError(400, 'invalid_profile')
   const record = value as Record<string, unknown>
   const fields = Object.keys(record).sort().join(',')

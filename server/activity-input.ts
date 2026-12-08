@@ -2,7 +2,7 @@ import type { IncomingMessage } from 'node:http'
 import { avatarOptions } from '../shared/phase-06.ts'
 import { isGraduationAvatar } from '../shared/graduation-avatars.ts'
 import type { ActivitySection, AvatarConfig, NoticeFilter } from '../shared/phase-06.ts'
-import { HttpError, readBody } from './http.ts'
+import { HttpError, readJson } from './http.ts'
 import { base64urlBytes, pushEndpoint, validPublicKey } from './push-transport.ts'
 
 function shape(value: unknown, fields: string) {
@@ -13,12 +13,7 @@ function shape(value: unknown, fields: string) {
 }
 
 async function jsonInput(request: IncomingMessage, fields: string) {
-  if (request.headers['content-type']?.split(';', 1)[0] !== 'application/json') throw new HttpError(415, 'unsupported_content_type')
-  const raw = await readBody(request, 6144)
-  let data: unknown
-  try { data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)) }
-  catch { throw new HttpError(400, 'invalid_activity_input') }
-  return shape(data, fields)
+  return shape(await readJson(request, 6144, 'invalid_activity_input'), fields)
 }
 
 export async function readDisplay(request: IncomingMessage) {
