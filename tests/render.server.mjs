@@ -8,7 +8,7 @@ import { rejectRenderTestKeys, renderRuntime } from '../server/render-runtime.ts
 
 const host = 'finn-test.onrender.com'
 const origin = new URL('https://' + host)
-const config = { RENDER: 'true', RENDER_SERVICE_TYPE: 'web', RENDER_CPU_COUNT: '0.1',
+const config = { RENDER: 'true', RENDER_SERVICE_TYPE: 'web', RENDER_CPU_COUNT: '0.5',
   RENDER_EXTERNAL_URL: origin.href, PORT: '18040' }
 
 test('only the Render Free web profile accepts the assigned HTTPS origin and injected PORT', () => {
@@ -17,7 +17,8 @@ test('only the Render Free web profile accepts the assigned HTTPS origin and inj
   assert.equal(selected.port, 18040)
   assert.equal(selected.origin.href, origin.href)
   for (const override of [
-    { RENDER_CPU_COUNT: '0.5' }, { RENDER_SERVICE_TYPE: 'pserv' }, { PORT: '18012' }, { PORT: '1e4' },
+    { RENDER_CPU_COUNT: '0.1' }, { RENDER_CPU_COUNT: '1' },
+    { RENDER_SERVICE_TYPE: 'pserv' }, { PORT: '18012' }, { PORT: '1e4' },
     { PORT: '65536' }, { RENDER_EXTERNAL_URL: 'http://' + host }, { RENDER_EXTERNAL_URL: origin.href + 'profile' },
     { FINN_APP_ORIGIN: 'https://elsewhere.example' }, { FINN_TRUSTED_PROXY_KEY: 'fixture' },
   ]) assert.throws(() => renderRuntime({ ...config, ...override }))

@@ -1,6 +1,6 @@
 export function renderRuntime(env: NodeJS.ProcessEnv) {
   if (env.RENDER !== 'true') return undefined
-  if (env.RENDER_SERVICE_TYPE !== 'web' || env.RENDER_CPU_COUNT !== '0.1') {
+  if (env.RENDER_SERVICE_TYPE !== 'web' || env.RENDER_CPU_COUNT !== '0.5') {
     throw new Error('The Render ingress configuration requires a Free web service.')
   }
   const portText = env.PORT ?? '10000'
