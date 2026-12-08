@@ -1,14 +1,12 @@
 import type { IncomingMessage } from 'node:http'
-import { HttpError, readBody } from './http.ts'
+import { HttpError, readJson } from './http.ts'
 import { readPhotoForm } from './reports.ts'
 import { digest } from './store.ts'
 import { reportSlugPattern } from '../shared/phase-03.ts'
 
 export const slugPattern = reportSlugPattern
 
-function fields(source: string, keys: string, optional: string[] = []) {
-  let data: unknown
-  try { data = JSON.parse(source) } catch { throw new HttpError(400, 'invalid_recovery_input') }
+function fields(data: unknown, keys: string, optional: string[] = []) {
   if (!data || typeof data !== 'object' || Array.isArray(data) ||
     Object.keys(data).filter((key) => !optional.includes(key)).sort().join(',') !== keys) {
     throw new HttpError(400, 'invalid_recovery_input')
@@ -26,19 +24,14 @@ export function recoveryText(value: unknown, limit: number, multiline = false) {
 }
 
 export async function jsonFields(request: IncomingMessage, keys: string, optional: string[] = []) {
-  if (request.headers['content-type']?.split(';', 1)[0] !== 'application/json') {
-    throw new HttpError(415, 'unsupported_content_type')
-  }
-  const body = await readBody(request, 6144)
-  let raw: string
-  try { raw = new TextDecoder('utf-8', { fatal: true }).decode(body) }
-  catch { throw new HttpError(400, 'invalid_recovery_input') }
-  return fields(raw, keys, optional)
+  return fields(await readJson(request, 6144, 'invalid_recovery_input'), keys, optional)
 }
 
 export async function readClaim(request: IncomingMessage) {
   const { fields: raw, photos } = await readPhotoForm(request, 'claim', 1)
-  const data = fields(raw, 'detail,lostSlug', ['challengeResponse'])
+  let value: unknown
+  try { value = JSON.parse(raw) } catch { throw new HttpError(400, 'invalid_recovery_input') }
+  const data = fields(value, 'detail,lostSlug', ['challengeResponse'])
   const detail = recoveryText(data.detail, 1200, true)
   const linked = recoveryText(data.lostSlug, 80)
   const challengeResponse = data.challengeResponse === undefined ? '' : recoveryText(data.challengeResponse, 600, true)
