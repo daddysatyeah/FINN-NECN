@@ -91,11 +91,16 @@ test('delegated motion covers the shell, Lost form, gallery and dynamic support 
   const next = page.getByRole('button', { name: 'Continue' })
   await enterFromLeft(page, next, { liquid: true })
   await next.click()
-  const disclosure = page.locator('.lost-privacy summary')
+  const disclosure = page.getByRole('button', { name: 'Report privacy details' })
+  await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
   await enterFromLeft(page, disclosure)
   await disclosure.focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('.lost-privacy details')).toHaveAttribute('open', '')
+  await expect(disclosure).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('.lost-privacy .privacy-preview')).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(disclosure).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('.lost-privacy .privacy-preview')).toBeHidden()
 })
 
 test('touch compression releases without navigating on cancellation and reduced motion leaves controls fixed', async ({ browser }) => {

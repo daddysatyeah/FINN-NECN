@@ -29,9 +29,18 @@ export function describedHue(value: string): ImageHue | undefined {
 export function validSignals(value: unknown): value is Signals {
   if (!value || typeof value !== 'object') return false
   const item = value as Signals
-  const vector = (x: unknown) => x === undefined || (Array.isArray(x) && x.length === vectorLength &&
-    x.every((n) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 1) &&
-    Math.abs(x.reduce((sum, n) => sum + n * n, 0) - 1) <= .002)
+  const vector = (x: unknown) => {
+    if (x === undefined) return true
+    if (!Array.isArray(x) || x.length !== vectorLength) return false
+    let squaredNorm = 0
+    // Indexed reads also reject sparse arrays, which every/reduce silently skip.
+    for (let i = 0; i < vectorLength; i++) {
+      const n: unknown = x[i]
+      if (typeof n !== 'number' || !Number.isFinite(n) || Math.abs(n) > 1) return false
+      squaredNorm += n * n
+    }
+    return Math.abs(squaredNorm - 1) <= .002
+  }
   return vector(item.text) && vector(item.image) && !!(item.text || item.image) &&
     !!item.attributes && typeof item.attributes === 'object' && !Array.isArray(item.attributes) &&
     (item.structure === undefined || (!!item.image && validStructure(item.structure))) &&
