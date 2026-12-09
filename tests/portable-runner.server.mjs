@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { EventEmitter } from 'node:events'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { access } from 'node:fs/promises'
 import { inspectPortable } from '../server/portable-config.ts'
@@ -9,6 +9,16 @@ import { startPrivateReviewer } from '../server/reviewer.ts'
 import { supervise } from '../scripts/worker-supervisor.mjs'
 import { accounts, localReviewer, startReportingFixture } from './reporting-fixture.mjs'
 import { portableEnv as env } from './portable-fixture.mjs'
+
+test('native runtime telemetry is disabled before import even if inherited settings enable it', () => {
+  const model = new URL('../server/matching/model.ts', import.meta.url).href
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `await import(${JSON.stringify(model)}); if(process.env.ORT_DISABLE_TELEMETRY!=='1')process.exit(1)`], {
+    env: { ...process.env, ORT_DISABLE_TELEMETRY: '0' }, encoding: 'utf8', timeout: 15000,
+  })
+  assert.equal(result.status, 0)
+  assert.doesNotMatch(result.stderr, /telemetry HTTPS uploads/)
+})
 
 test('portable preflight verifies dependencies, CA and missing settings without network', async () => {
   await inspectPortable('reviewer', env)

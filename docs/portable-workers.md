@@ -2,6 +2,8 @@
 
 The current computer is not an operational dependency. Use an authorized event laptop with internet access. This preparation does not establish that the other laptop runs FINN successfully. No worker has been started against hosted records by this preparation.
 
+The autonomous release candidate is on `codex/final-completion`. It adds documented native telemetry opt-out before ONNX import. Its Linux memory gate has passed under the original cap; see [final completion evidence](final-completion.md) for the final revision and remaining gates. The earlier private ZIP remains a historical checkpoint; prefer the final candidate source for a new setup.
+
 ## Cloud decision
 
 Checked official documentation during Phase B:

@@ -10,6 +10,7 @@ import { groqSupport } from './support-provider.ts'
 import { optionalPrivateKey } from './session-renewal.ts'
 import { renderRuntime, rejectRenderTestKeys } from './render-runtime.ts'
 import { renderClientAddress } from './ingress.ts'
+import { registerShutdown } from './shutdown.ts'
 
 function required(name: string) {
   const value = process.env[name]?.trim()
@@ -80,9 +81,10 @@ async function start() {
     servePage: (url, request, response) => servePage(url, request, response, origin), pushPublicKey: push?.publicKey,
     supportProvider: supportKey ? groqSupport(supportKey) : undefined })
   const server = createServer({ headersTimeout: 10_000, requestTimeout: 30_000 }, app)
+  const stop = registerShutdown(server, close)
   server.on('error', () => {
     console.error('The FINN server could not bind its configured listener.')
-    void close()
+    void stop()
     process.exitCode = 1
   })
   const port = render?.port ?? (origin.protocol === 'https:' ? 4174 : Number(origin.port || 80))

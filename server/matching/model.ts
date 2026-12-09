@@ -1,3 +1,4 @@
+import './runtime-privacy.ts'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { stat, readFile } from 'node:fs/promises'
