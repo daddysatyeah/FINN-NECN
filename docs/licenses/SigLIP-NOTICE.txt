@@ -1,0 +1,13 @@
+Model: google/siglip-base-patch16-224
+Base model card: https://huggingface.co/google/siglip-base-patch16-224
+The base model card declares Apache-2.0.
+
+ONNX conversion source: Xenova/siglip-base-patch16-224
+Pinned revision: 4649052661e53c7000355844105f8a1792088239
+https://huggingface.co/Xenova/siglip-base-patch16-224/tree/4649052661e53c7000355844105f8a1792088239
+The conversion model card links to the Google base model; it does not state a separate license in its front matter.
+
+FINN reuses the pinned quantized model and tokenizer files without changing their bytes.
+The model files are not committed to the public FINN repository or shipped in its client build.
+Private portable transfer packages retain this provenance and the base Apache-2.0 license text.
+This notice does not grant rights to the separately restricted graduation portraits, which are excluded.

@@ -32,6 +32,8 @@ This is a release candidate, not a claim that every hosted or physical-device ga
 
 The security review subsequently found that official native ONNX Runtime builds enable optional telemetry. FINN now enforces `ORT_DISABLE_TELEMETRY=1` before native import, including portable dependency preflight. This follows [Microsoft's runtime privacy documentation](https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md). A subprocess regression verifies the setting even when inherited configuration enables telemetry. No inference math or model setting is changed. The final Linux check must include this initialization change.
 
+**Final initialization check PASS:** [native run 48224683345](https://github.com/daddysatyeah/FINN-NECN/actions/runs/48224683345) on reconciled code candidate `54d5d9598e31ef4ca0ad322c59024ef860ba78bf` measured RSS **467,914,752 bytes** and cgroup peak **379,736,064 bytes**, with the same unchanged caps. Load was **20,196 ms**, first text/image **34,000 ms**, warm image **9,401 ms**. These separate samples are not claimed as a latency improvement. The earlier failed memory result and first correction result remain above. Runtime telemetry initialization warning was absent in this final offline run.
+
 The portable runner verifies dependency versions/native imports, the approved CA and all model hashes; supports a read-only TLS/role probe; bounds restarts and supports Windows IPC shutdown. No dependency on the original computer's model junction or processes is required. See [portable setup](portable-workers.md). Actual event-laptop credential configuration and native execution remain unverified.
 
 ## C — UI and interaction
@@ -63,11 +65,19 @@ Comparable local mobile probe settings: fresh browser context, cache disabled, 3
 
 Twenty simultaneous local read requests completed with the expected public 200/private 401 statuses; the focused sample took **112 ms**. These were requests against disposable PostgreSQL, not twenty independently authenticated people or hosted capacity. Stronger production load claims are not made. Native latency, startup blocking on slower hardware and combined worker memory remain practical limitations.
 
+The final focused request sample took **227 ms** with the same expected statuses. It is recorded as `requests: 20`, not a claim about twenty authenticated users. No client JavaScript was changed for these probes; timing differences are measurement variation.
+
 ## F — Verification and handover
 
 Initial remote [quality run 48222540702](https://github.com/daddysatyeah/FINN-NECN/actions/runs/48222540702) passed 124 server tests plus one absent-model preflight skip, and 58 browser tests plus four explicit skips (three private portrait cases and external loopback Turnstile). The pinned model preflight passed separately in native CI.
 
 The subsequent Windows comprehensive run passed **127 server tests** and **68 browser tests with one explicit external Turnstile skip**. The later telemetry change passed its focused subprocess/worker tests; final remote regression must verify the final candidate. Existing React Router bundler directive and terminal colour warnings remain visible; no failures are suppressed.
+
+**Final remote regression PASS:** [quality run 48224683350](https://github.com/daddysatyeah/FINN-NECN/actions/runs/48224683350) verified reconciled code commit `54d5d9598e31ef4ca0ad322c59024ef860ba78bf`: build, typecheck, lint, full reachable-history pattern scan, **127 server passes / 1 absent-model skip** and **65 browser passes / 4 explicit skips**. Native CI ran the skipped model check successfully. The browser skips are the three private-portrait cases and opt-in external Turnstile check, not hidden failures. The current original deployment commit remains `01476643d1179c357cd47fa39077b50ca986ccd2`.
+
+Candidate history now includes both remote main and deployment ancestors through a no-conflict merge. No source changes were introduced by that merge. Both remote branches remain at their previous heads, and both preservation stashes remain. All twelve original verification hashes matched after the complete run. Later handover/license-only commits do not change the verified application code.
+
+The refreshed private transfer artifact is `%LOCALAPPDATA%/FINN/portable-verification/event-windows-x64-rc1.zip`. It contains the reviewed source/lockfile, built public UI, approved CA, pinned model files, model provenance/base license, instructions and file-hash manifest. It excludes credentials, private portraits, user records, logs, installed dependencies and Git metadata. The previous ZIP is retained as a historical checkpoint. The destination still requires Node, a locked dependency install and private settings. Model files remain outside Git and public builds. The final chat handover supplies the archive hash.
 
 Ignored screenshots/measurements are in `test-results/final-readiness`, existing workflow screenshot folders and `test-results/portable-runner`. They are local verification artifacts, not public application data. Model and worker testing uses non-sensitive synthetic inputs and disposable databases. No paid resource, billing change or public deployment was performed.
 
@@ -91,3 +101,13 @@ These are existing proposals, not approved rules or scheduled deletion jobs:
 | Erasure/backups | Authenticated request, prompt access/link/tag revocation; proposed 30-day coordinated erasure and rolling encrypted backup expiry, reapply erasure records after restore; identify data/recovery-key custodian. |
 
 The source policy proposals and previous failed matching/degraded-QR evidence are preserved. This handover does not transform deferred human decisions into successful production verification.
+
+### Controlled release after the prerequisites
+
+The candidate is on `codex/final-completion` in the existing `daddysatyeah/FINN-NECN` repository. Do not use the obsolete read-only seminar Dockerfile or create another repository/service. For a new event checkout, clone that branch into a new directory, then follow the portable guide. The ZIP is a source transfer, not an installed Node runtime or credential export.
+
+When a live release is explicitly permitted, fetch/recheck remote heads and fast-forward the deployment branch only if its current head is still an ancestor of the verified candidate. Preserve any concurrent changes; never force push. Render currently has automatic deployment off, so a separately controlled deployment is required. Use the existing service and hostname; keep the verified Google callback and Managed Turnstile configuration. Do not enable the renewal key or apply 0022 as part of this release.
+
+After activation, verify HTTPS/health, signed-out routes, real Google consent, authenticated non-sensitive reporting/review/recovery and genuine opted-in push receipt. Do not substitute the isolated test identities for these checks. A code rollback must preserve database compatibility and does not reverse media, provider settings, published activity or delivered notifications. No schema or retention change was introduced by this candidate.
+
+All independently executable work in this scope is verified. Remaining gates require the owner's private input, designated authority, hosted activation or physical equipment. Phase 09.7 remains cancelled. No public deployment, billing enablement or additional spending occurred.
