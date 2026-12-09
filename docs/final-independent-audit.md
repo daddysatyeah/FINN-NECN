@@ -9,6 +9,12 @@ Baseline: `daac99dc0c1fb9f31c0890726cee4faeb5b37b2f`, branch `codex/final-comple
 
 Before the fix, the startup regression failed. After the fix, all 15 focused portable/Phase B tests passed, with lint/typecheck passing. Broader candidate CI is required before the correction is considered published and verified.
 
+**Final correction verified:** code commit `34977796f7fd4583f108bdf40d6f5f166c9c0a9d` passed [quality CI 48228573753](https://github.com/daddysatyeah/FINN-NECN/actions/runs/48228573753) and [native CI 48228573708](https://github.com/daddysatyeah/FINN-NECN/actions/runs/48228573708). All 11 native portable tests passed, including startup cancellation and direct CLI compatibility. The unchanged capped inference measured RSS **471,416,832 bytes** and cgroup peak **383,111,168 bytes**, below 512,000,000 bytes at 0.1 CPU. Load 16,793 ms, first text/image 29,999 ms and warm image 10,202 ms are one sample, not an optimization claim. Eight focused local browser route/network/motion checks also passed. App source, dependencies, model/processing and acceptance assertions are unchanged from the requested baseline.
+
+The full quality run passed **129 server tests / 1 absent-model skip** and **65 browser tests / 4 explicit skips**. The model check passed in native CI. Browser skips remain the three restricted-portrait cases and the opt-in external Turnstile case. Typecheck, lint, build and reachable-history pattern scan passed. Existing private Windows portrait and real hosted Phase A evidence remain separate from these CI results.
+
+No further independently reproducible issue was found in the documented scope. The live deployment and external settings were not changed. The baseline and both preservation stashes remain, all 12 protected hashes match, and the event-laptop/hosted/physical prerequisites remain explicitly deferred. This audit does not confer production readiness on those unverified gates.
+
 ## Audit coverage and limits
 
 | Area | Evidence/check |

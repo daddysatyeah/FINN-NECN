@@ -1,5 +1,7 @@
 # Final completion candidate — December 9, 2026
 
+Later independent audit: [current audit evidence](final-independent-audit.md) and [event-day guide](event-day.md) supersede the earlier worker-startup/transfer instructions below. Use the audited transfer ZIP for the startup-stop correction; the RC1 ZIP remains an intact historical baseline. Earlier measurements and limitations are preserved here.
+
 This is a release candidate, not a claim that every hosted or physical-device gate has passed. The master instruction authorizes independent engineering, commits and safe pushes. It defers private credential entry, Google consent, reviewer designation and physical presence. Private staging, existing records and the live Render deployment remain unchanged.
 
 ## B — Functionality and AI
