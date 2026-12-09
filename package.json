@@ -20,7 +20,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint app server scripts tests vite.config.mjs playwright.config.mjs",
     "test:browser": "playwright test",
-    "test:server": "node --test tests/*.server.mjs"
+    "test:server": "node --test tests/*.server.mjs",
+    "test:exhibition": "node --test tests/exhibition-fixes.server.mjs tests/avatar-picker.server.mjs"
   },
   "engines": {
     "node": ">=22.22.0"

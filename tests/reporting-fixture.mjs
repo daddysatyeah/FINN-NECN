@@ -58,6 +58,7 @@ export async function startReportingFixture({ matching = false, recovery = false
   await db.exec(await readFile(new URL('../db/migrations/0008_phase_07_moderation.sql', import.meta.url), 'utf8'))
   if (matching || recovery || activity) await db.exec(await readFile(new URL('../db/migrations/0009_phase_09_matching_policy.sql', import.meta.url), 'utf8'))
   await db.exec(await readFile(new URL('../db/migrations/0010_phase_092_photo_review.sql', import.meta.url), 'utf8'))
+  await db.exec(await readFile(new URL('../db/migrations/0023_phase_exhibition_auto_clear.sql', import.meta.url), 'utf8'))
   if (recovery || activity) await db.exec(await readFile(new URL('../db/migrations/0011_phase_092_safe_withdrawal.sql', import.meta.url), 'utf8'))
   if (activity) {
     await db.exec(await readFile(new URL('../db/migrations/0012_phase_092_withdrawal_notice.sql', import.meta.url), 'utf8'))

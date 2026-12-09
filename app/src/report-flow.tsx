@@ -601,6 +601,10 @@ function ReportResult({ receipt, submissionKey, heading, reset, onRefresh }: {
   const [checking, setChecking] = useState(false)
   const [status, setStatus] = useState('')
 
+  useEffect(() => {
+    if (published) window.dispatchEvent(new CustomEvent('finn:report-published', { detail: { kind } }))
+  }, [kind, published])
+
   async function refresh() {
     setChecking(true)
     setStatus('')

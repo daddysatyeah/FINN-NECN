@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent, RefObject } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { PublicReport } from '../../shared/phase-02'
@@ -46,6 +46,12 @@ export function FoundGallery({ unavailable, heading }: { unavailable: string; he
   const [retry, setRetry] = useState(0)
   const result = useRead<GalleryPage>(`/api/found/gallery${query ? '?' + query : ''}`, retry)
   const [showPhotoState, setPhotoState] = useState(false)
+
+  useEffect(() => {
+    const refresh = () => setRetry((value) => value + 1)
+    window.addEventListener('finn:report-published', refresh)
+    return () => window.removeEventListener('finn:report-published', refresh)
+  }, [])
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
