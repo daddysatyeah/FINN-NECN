@@ -118,6 +118,7 @@ function MemberProfile({ session, onSaved }: { session: Extract<SessionState, { 
     try {
       const response = await fetch('/api/me/profile', {
         method: 'PUT',
+        signal: AbortSignal.timeout(30_000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fullName: input.get('fullName'), rollNumber: input.get('rollNumber'), challengeToken: token }),
       })
@@ -152,7 +153,7 @@ function MemberProfile({ session, onSaved }: { session: Extract<SessionState, { 
     if (busy) return
     setBusy(true)
     try {
-      const response = await fetch('/api/auth/logout', { method: 'POST' })
+      const response = await fetch('/api/auth/logout', { method: 'POST', signal: AbortSignal.timeout(12_000) })
       if (!response.ok) throw new Error()
       window.location.assign('/profile')
     } catch {
@@ -191,7 +192,7 @@ export function ProfileAccess({ unavailable, dashboard, guestLinks }: {
     setStartError(false)
     try {
       const next = new URLSearchParams({ next: params.get('next') ?? '/profile' })
-      const response = await fetch(`/api/auth/google?${next}`, { method: 'POST' })
+      const response = await fetch(`/api/auth/google?${next}`, { method: 'POST', signal: AbortSignal.timeout(12_000) })
       if (!response.ok) throw new Error()
       const result: { url: string } = await response.json()
       const target = new URL(result.url)

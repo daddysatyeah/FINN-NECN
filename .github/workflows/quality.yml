@@ -2,9 +2,9 @@ name: Quality checks
 
 on:
   push:
-    branches: [main, codex/render-free]
+    branches: [main, codex/render-free, codex/final-completion]
   pull_request:
-    branches: [main, codex/render-free]
+    branches: [main, codex/render-free, codex/final-completion]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.0'
@@ -28,6 +30,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
+      - run: node scripts/scan-release.mjs --history
       - run: npm run test:server
       - run: npx playwright install --with-deps chrome
       - run: npm run test:browser

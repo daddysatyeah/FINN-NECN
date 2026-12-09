@@ -6,6 +6,7 @@ import { createStore } from '../store.ts'
 import { retryUnavailableMatches, workNextMatch } from './jobs.ts'
 import { openModel } from './model.ts'
 import type { LocalModel } from './model.ts'
+import { workerLifecycle } from '../worker-lifecycle.ts'
 
 function required(name: string) {
   const value = process.env[name]?.trim()
@@ -23,10 +24,7 @@ async function run() {
   const { database, close } = await connectDatabase(connection, ca)
   const store = createStore(database)
   let resident: Promise<LocalModel> | undefined
-  let working = true
-  const stop = () => { working = false }
-  process.once('SIGINT', stop)
-  process.once('SIGTERM', stop)
+  const lifecycle = workerLifecycle()
   try {
     if (process.argv.includes('--retry-unavailable')) {
       resident = openModel()
@@ -48,12 +46,13 @@ async function run() {
       }, 90_000)
       try {
         const handled = await workNextMatch(database, { model: () => resident ??= openModel(), media })
-        if (!handled && working && !process.argv.includes('--once')) await delay(4000)
+        if (!handled && lifecycle.running && !process.argv.includes('--once')) await delay(4000)
       } finally {
         clearTimeout(watchdog)
       }
-    } while (working && !process.argv.includes('--once'))
+    } while (lifecycle.running && !process.argv.includes('--once'))
   } finally {
+    lifecycle.close()
     if (resident) await resident.then((model) => model.close()).catch(() => undefined)
     await close()
   }

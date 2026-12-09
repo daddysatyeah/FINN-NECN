@@ -31,7 +31,7 @@ function confirmedReceipt(data: ReportReceipt, kind: ReportKind) {
 }
 
 async function fetchReceipt(draft: Pick<ReportDraft, 'key' | 'kind'>) {
-  const response = await fetch(`/api/me/reports/submissions/${draft.key}`, { cache: 'no-store' })
+  const response = await fetch(`/api/me/reports/submissions/${draft.key}`, { cache: 'no-store', signal: AbortSignal.timeout(12_000) })
   if (response.status === 404) return null
   if (!response.ok) throw new Error('Unconfirmed receipt')
   return confirmedReceipt(await response.json(), draft.kind)
@@ -300,6 +300,7 @@ function ReportEditor({ initial, scope, session, heading }: {
       for (const photo of draft.photos) form.append('photo', photo)
       const response = await fetch('/api/reports', {
         method: 'POST', headers: { 'Idempotency-Key': draft.key, 'X-Finn-Turnstile': token }, body: form,
+        signal: AbortSignal.timeout(60_000),
       })
       const data = await response.json()
       if (!response.ok) {

@@ -3,6 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { connectDatabase } from './database.ts'
 import { drainPush } from './push-runner.ts'
 import { configuredPush, webPushSender } from './push-transport.ts'
+import { workerLifecycle } from './worker-lifecycle.ts'
 
 async function run() {
   const settings = configuredPush(process.env)
@@ -11,17 +12,15 @@ async function run() {
   const ca = process.env.SUPABASE_CA_CERT_PATH ? await readFile(process.env.SUPABASE_CA_CERT_PATH, 'utf8') : undefined
   const { database, close } = await connectDatabase(connection, ca)
   const sender = webPushSender(settings)
-  let running = true
-  const stop = () => { running = false }
-  process.once('SIGINT', stop)
-  process.once('SIGTERM', stop)
+  const lifecycle = workerLifecycle()
   try {
     do {
       const counts = await drainPush(database, sender)
       if (counts.expanded || counts.processed) console.log(JSON.stringify(counts))
-      if (!process.argv.includes('--once') && running) await delay(5000)
-    } while (running && !process.argv.includes('--once'))
+      if (!process.argv.includes('--once') && lifecycle.running) await delay(5000)
+    } while (lifecycle.running && !process.argv.includes('--once'))
   } finally {
+    lifecycle.close()
     await close()
   }
 }

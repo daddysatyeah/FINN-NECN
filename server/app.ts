@@ -67,7 +67,7 @@ export function createApp(settings: Dependencies) {
   const pushName = secure ? '__Host-finn_push_device' : 'finn_push_device'
   let activeUploads = 0
   let activeSupportCalls = 0
-  let activeTagRenders = 0
+  const tagRenders = new Map<string, Promise<Awaited<ReturnType<typeof import('./tag-art.ts').renderPersonalTag>>>>()
 
   async function rate(key: string, seconds: number, limit: number) {
     if (!await store.rate(key, seconds, limit)) throw new HttpError(429, 'rate_limited')
@@ -649,19 +649,24 @@ export function createApp(settings: Dependencies) {
     const style = url.searchParams.get('style') ?? 'auto'
     if ((edition !== 'mono' && edition !== 'blue') || (format !== 'png' && format !== 'svg') ||
       (style !== 'auto' && style !== 'standard' && style !== 'compact')) throw new HttpError(400, 'invalid_qr_options')
-    if (activeTagRenders >= 2) throw new HttpError(503, 'temporarily_unavailable')
-    activeTagRenders += 1
-    try {
-      await rate('tags:art:daily', 86_400, 200)
-      const { renderPersonalTag } = await import('./tag-art.ts')
-      const art = await renderPersonalTag(new URL(tagFinderPath + code, origin).href, edition, style)
-      if (await store.tagCode(user, id) !== code) throw new HttpError(404, 'not_found')
-      response.writeHead(200, {
-        'Content-Type': format === 'svg' ? 'image/svg+xml' : 'image/png',
-        'X-Finn-QR-Style': art.style,
-        ...(url.searchParams.get('download') === '1' ? { 'Content-Disposition': `attachment; filename="FINN-tag-${style === 'compact' ? 'compact' : edition}.${format}"` } : {}),
-      }).end(format === 'svg' ? art.svg : art.png)
-    } finally { activeTagRenders -= 1 }
+    const renderKey = JSON.stringify([user, id, code, edition, style])
+    let rendering = tagRenders.get(renderKey)
+    if (!rendering) {
+      if (tagRenders.size >= 2) throw new HttpError(503, 'temporarily_unavailable')
+      rendering = (async () => {
+        await rate('tags:art:daily', 86_400, 200)
+        const { renderPersonalTag } = await import('./tag-art.ts')
+        return renderPersonalTag(new URL(tagFinderPath + code, origin).href, edition, style)
+      })().finally(() => { tagRenders.delete(renderKey) })
+      tagRenders.set(renderKey, rendering)
+    }
+    const art = await rendering
+    if (await store.tagCode(user, id) !== code) throw new HttpError(404, 'not_found')
+    response.writeHead(200, {
+      'Content-Type': format === 'svg' ? 'image/svg+xml' : 'image/png',
+      'X-Finn-QR-Style': art.style,
+      ...(url.searchParams.get('download') === '1' ? { 'Content-Disposition': `attachment; filename="FINN-tag-${style === 'compact' ? 'compact' : edition}.${format}"` } : {}),
+    }).end(format === 'svg' ? art.svg : art.png)
   }
 
   async function route(request: IncomingMessage, response: ServerResponse) {

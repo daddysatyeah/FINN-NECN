@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test'
 
+test('a stalled sign-in request releases the button with an honest retry state', async ({ page }) => {
+  await page.route('**/api/session', route => route.fulfill({ json: { kind: 'guest' } }))
+  await page.route('**/api/auth/google?**', () => {})
+  await page.goto('/profile')
+  const button = page.getByRole('button', { name: 'Continue with Google', exact: true })
+  await button.click()
+  await expect(button).toBeDisabled()
+  await expect(page.getByText('Sign-in didn’t finish. Try again.')).toBeVisible({ timeout: 15_000 })
+  await expect(button).toBeEnabled()
+})
+
 test('guest opens published item details from the browse route', async ({ page }) => {
   const item = {
     slug: 'browser-fixture',

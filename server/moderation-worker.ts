@@ -5,6 +5,7 @@ import { openModerationAdvisor } from './moderation-advisor.ts'
 import { runModerationImage } from './moderation-jobs.ts'
 import { cloudinaryPrivate } from './providers.ts'
 import { createStore } from './store.ts'
+import { workerLifecycle } from './worker-lifecycle.ts'
 
 function settings(name: string) {
   const value = process.env[name]?.trim()
@@ -22,10 +23,7 @@ async function work() {
   const store = createStore(database)
   const once = process.argv.includes('--once')
   let resident: ReturnType<typeof openModerationAdvisor> | undefined
-  let running = true
-  const stop = () => { running = false }
-  process.once('SIGINT', stop)
-  process.once('SIGTERM', stop)
+  const lifecycle = workerLifecycle()
   try {
     do {
       const watchdog = setTimeout(() => {
@@ -44,9 +42,10 @@ async function work() {
         })
         if (result) console.log(`Moderation image cue recorded: ${result}.`)
       } finally { clearTimeout(watchdog) }
-      if (!once && running) await delay(5000)
-    } while (!once && running)
+      if (!once && lifecycle.running) await delay(5000)
+    } while (!once && lifecycle.running)
   } finally {
+    lifecycle.close()
     await resident?.then((advisor) => advisor.close()).catch(() => {})
     await close()
   }

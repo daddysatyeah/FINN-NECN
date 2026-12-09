@@ -71,7 +71,12 @@ export async function openModel(directory = modelDirectory) {
   const [tokenizer, config] = await Promise.all(['tokenizer.json', 'tokenizer_config.json'].map(async (path) =>
     JSON.parse(await readFile(new URL(path, directory), 'utf8'))))
   const encoder = new Tokenizer(tokenizer, config)
-  const options: InferenceSession.SessionOptions = { executionProviders: ['cpu'], intraOpNumThreads: 2, interOpNumThreads: 1 }
+  const options: InferenceSession.SessionOptions = {
+    executionProviders: ['cpu'], intraOpNumThreads: 2, interOpNumThreads: 1,
+    enableCpuMemArena: false,
+    // Avoid a second packed copy of constant weights in each resident encoder.
+    extra: { session: { disable_prepacking: '1' } },
+  }
   const textSession = await InferenceSession.create(fileURLToPath(new URL('onnx/text_model_quantized.onnx', directory)), options)
   let imageSession: InferenceSession
   try {
