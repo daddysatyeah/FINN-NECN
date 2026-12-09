@@ -1,5 +1,13 @@
 # FINN release status
 
+## Final independent audit — baseline daac99d
+
+- **SCOPE.** Preserve the verified baseline, current live deployment and private staging. Correct only reproduced issues on `codex/final-completion`. No credential rotation, reviewer designation, deletion or paid resource.
+- **REPRODUCED / CORRECTED — early worker cancellation.** A subprocess test failed on the baseline because it printed `work-started` after stop during boot. Added bounded child-ready/parent-run-or-stop acknowledgment; matching, moderation and push await it before queue processing. Direct CLI launches remain supported. Model math, permissions, budgets and acceptance gates are unchanged.
+- **PASS locally — focused verification.** All 15 portable/Phase B tests passed after the correction, including the formerly failing startup race and direct-launch compatibility. Build, lint and typecheck passed. npm audit again reports zero vulnerabilities; baseline ZIP SHA256 matches its recorded value; 12 protected verification hashes match. No client source change or new visual regression has been established.
+- **CORRECTED — setup documentation.** Removed stale statements that the candidate was uncommitted and Linux unverified. [Event-day guide](docs/event-day.md) provides startup, a genuine demonstration sequence, emergency troubleshooting, rollback boundaries and consolidated owner-presence tasks. [Independent audit evidence](docs/final-independent-audit.md) preserves the failing-before/passing-after result and all remaining hosted/physical limitations.
+- **NEXT CHECKPOINT.** Finish targeted browser regression, scan the explicit allowlist, commit/push only the candidate correction, obtain CI results and prepare the audited transfer ZIP. Keep earlier ZIPs intact. Real Google consent, reviewer authority, private event-laptop settings and actual device verification remain deferred.
+
 ## Autonomous final completion — December 9
 
 - **IN PROGRESS — B through F authorized.** The user's master completion instruction supersedes routine phase approval pauses. Credential entry, Google consent, reviewer designation and physical-device checks remain deferred. Live deployment and private staging must remain unchanged.

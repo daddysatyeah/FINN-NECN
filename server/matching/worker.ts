@@ -26,9 +26,12 @@ async function run() {
   let resident: Promise<LocalModel> | undefined
   const lifecycle = workerLifecycle()
   try {
+    await lifecycle.ready
+    if (!lifecycle.running) return
     if (process.argv.includes('--retry-unavailable')) {
       resident = openModel()
       await resident
+      if (!lifecycle.running) return
       await retryUnavailableMatches(database)
     }
     const media = {

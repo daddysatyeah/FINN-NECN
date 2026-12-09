@@ -63,6 +63,8 @@ Server-side authorisation and restricted database roles scope reports, claims, e
 
 ### Getting started
 
+For the existing release candidate and event laptop, start with the [event-day checklist and genuine demonstration sequence](docs/event-day.md) and [portable worker setup](docs/portable-workers.md). Do not bootstrap the existing public or private staging databases again. [Final audit evidence](docs/final-independent-audit.md) records the baseline, startup correction and verification limits.
+
 Use Node.js 22.22 or later and npm. A configured backend also needs PostgreSQL 17 or later, Supabase Auth, Cloudinary and Turnstile.
 
 ```sh
@@ -82,7 +84,8 @@ To set up matching on a supported CPU host, run `npm run matching:model`, then `
 | --- | --- |
 | Local application | Reporting, authorised photo review, gallery, private claims, mutual recovery, recognition, personal tags and PWA installation were verified locally. The preserved showcase contains sample activity. |
 | Hosted staging | Real Google sign-in, profile setup, report persistence, restricted-role authorisation and logout were verified. Hosted workflow QA used an isolated loopback Turnstile runner. |
-| Production pending | Managed HTTPS and Turnstile reliability, an approved reviewer and dispute process, retention and erasure decisions, an off-host restore rehearsal, native worker deployment, and real-device push and printed QR checks. Session renewal migration 0022 remains deferred. |
+| Hosted evidence | Real Google consent, onboarding/profile persistence, logout, restricted database/TLS, private photo upload and Managed Turnstile passed within the documented Phase A scope. Linux native inference passed the unchanged memory/CPU gate. This is not a full hosted recovery or accuracy acceptance claim. |
+| Remaining gates | Event-laptop private configuration, authorized reviewer/dispute authority, hosted worker and push activation/receipt, full hosted multi-account recovery, retention/erasure and backup decisions, physical-device and printed QR checks. Session renewal migration 0022 remains deferred. The candidate does not change the current live deployment. |
 
 ### Author
 

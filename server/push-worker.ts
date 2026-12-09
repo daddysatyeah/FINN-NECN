@@ -14,6 +14,8 @@ async function run() {
   const sender = webPushSender(settings)
   const lifecycle = workerLifecycle()
   try {
+    await lifecycle.ready
+    if (!lifecycle.running) return
     do {
       const counts = await drainPush(database, sender)
       if (counts.expanded || counts.processed) console.log(JSON.stringify(counts))

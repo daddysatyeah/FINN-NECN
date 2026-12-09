@@ -23,6 +23,9 @@ export async function supervise(command, args, { cwd, env, once = false, delays 
       if (stopping) return 0
       const result = await new Promise(resolve => {
         child = launch(command, args, { cwd, env, stdio: ['inherit', 'inherit', 'inherit', 'ipc'] })
+        child.on('message', message => {
+          if (message === 'finn:ready' && child?.connected) child.send(stopping ? 'finn:stop' : 'finn:run', () => {})
+        })
         child.once('error', () => resolve(1))
         child.once('exit', code => resolve(code ?? 1))
       })

@@ -111,6 +111,37 @@ test('worker lifecycle accepts parent IPC shutdown and closes cleanly on Windows
   assert.match(output, /clean-stop/)
 })
 
+test('stop during worker startup is not lost before lifecycle registration', async () => {
+  const signals = new EventEmitter()
+  let output = ''
+  const lifecycle = new URL('../server/worker-lifecycle.ts', import.meta.url).href
+  const status = await supervise(process.execPath, [], {
+    signals, grace: 1000,
+    launch(command, args, options) {
+      const script = `import {workerLifecycle} from ${JSON.stringify(lifecycle)};
+        console.log('booting'); await new Promise(r=>setTimeout(r,150));
+        const life=workerLifecycle(); await life.ready;
+        console.log(life.running?'work-started':'stopped-before-work');
+        if(life.running){const timer=setInterval(()=>{if(!life.running){clearInterval(timer);life.close()}},10)}else life.close()`
+      const child = spawn(command, ['--input-type=module', '-e', script], { ...options, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] })
+      child.stdout.on('data', bytes => { output += bytes; if (bytes.toString().includes('booting')) signals.emit('SIGINT') })
+      return child
+    },
+  })
+  assert.equal(status, 0)
+  assert.doesNotMatch(output, /work-started/)
+  assert.match(output, /stopped-before-work/)
+})
+
+test('direct worker launch without IPC needs no supervisor acknowledgment', () => {
+  const lifecycle = new URL('../server/worker-lifecycle.ts', import.meta.url).href
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import {workerLifecycle} from ${JSON.stringify(lifecycle)}; const life=workerLifecycle();await life.ready;if(!life.running)process.exitCode=1;life.close()`], {
+    encoding: 'utf8', timeout: 15000,
+  })
+  assert.equal(result.status, 0)
+})
+
 test('private reviewer binds loopback, enforces real fixture authorization and releases its port', async () => {
   const fixture = await startReportingFixture({ localReview: true })
   let runner, closed = 0, connectionDown = false

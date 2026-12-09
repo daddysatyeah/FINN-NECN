@@ -25,6 +25,8 @@ async function work() {
   let resident: ReturnType<typeof openModerationAdvisor> | undefined
   const lifecycle = workerLifecycle()
   try {
+    await lifecycle.ready
+    if (!lifecycle.running) return
     do {
       const watchdog = setTimeout(() => {
         console.error('Moderation worker exceeded its processing deadline. Its lease can expire.')
