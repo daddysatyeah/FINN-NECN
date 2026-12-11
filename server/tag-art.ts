@@ -12,7 +12,9 @@ const validates = async (image: Buffer, payload: string) => {
 }
 
 const standardAttempts = [{ standard: true }, { standard: true, maskPattern: 1 },
-  { standard: true, maskPattern: 5 }, { standard: true, maskPattern: 7 }] as const
+  { standard: true, maskPattern: 5 }, { standard: true, maskPattern: 7 },
+  { standard: true, maskPattern: 0 }, { standard: true, maskPattern: 2 },
+  { standard: true, maskPattern: 3 }, { standard: true, maskPattern: 4 }, { standard: true, maskPattern: 6 }] as const
 
 function framedArtwork(qr: string, local: boolean) {
   const { width, height } = tagArt
