@@ -48,9 +48,15 @@ export function FoundGallery({ unavailable, heading }: { unavailable: string; he
   const [showPhotoState, setPhotoState] = useState(false)
 
   useEffect(() => {
-    const refresh = () => setRetry((value) => value + 1)
+    const refresh = () => { if (document.visibilityState === 'visible') setRetry((value) => value + 1) }
     window.addEventListener('finn:report-published', refresh)
-    return () => window.removeEventListener('finn:report-published', refresh)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.removeEventListener('finn:report-published', refresh)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [])
 
   function search(event: FormEvent<HTMLFormElement>) {

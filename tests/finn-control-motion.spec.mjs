@@ -18,6 +18,12 @@ async function controlPaint(locator) {
 }
 
 async function enterFromLeft(page, locator, { minimum = 2, liquid = false } = {}) {
+  // Route preloading can expose controls before the parent dialog has finished
+  // expanding. Measure the settled hit target, not its in-flight bounding box.
+  await locator.evaluate(async control => {
+    const panel = control.closest('dialog')
+    if (panel) await Promise.all(panel.getAnimations().map(animation => animation.finished.catch(() => undefined)))
+  })
   await locator.scrollIntoViewIfNeeded()
   await page.mouse.move(1, 1)
   const restingPaint = await controlPaint(locator)

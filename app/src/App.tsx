@@ -1,31 +1,32 @@
-import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
+import { Component, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, NavLink, useLocation } from 'react-router'
 import { Icon } from './Icon'
-import { LiquidLink, Opening } from './motion'
+import { BrandReveal, LiquidLink, Opening } from './motion'
 import { DynamicBar, SupportHelp } from './dynamic-bar'
 import { heroVerificationPattern } from '../../shared/hero-card'
 import { Avatar } from './avatar'
 import { AvatarPreferenceProvider, useAvatarPreference } from './avatar-preference'
 import { queueFinnWorker } from './pwa'
 import { tagFinderPath, tagManagerPath } from '../../shared/personal-tags'
+import { RouteLoading, reportRoutes, galleryRoutes, accountRoutes, heroRoutes, installRoutes, tagRoutes, moderationRoutes, reviewRoutes, cardRoutes } from './route-assets'
 
-const ReportAccess = lazy(() => import('./report-flow').then(({ ReportAccess }) => ({ default: ReportAccess })))
-const FoundGallery = lazy(() => import('./found-gallery').then(({ FoundGallery }) => ({ default: FoundGallery })))
-const PublicItem = lazy(() => import('./found-gallery').then(({ PublicItem }) => ({ default: PublicItem })))
-const ProfilePage = lazy(() => import('./campus-pages').then(({ ProfilePage }) => ({ default: ProfilePage })))
-const ReportsPage = lazy(() => import('./campus-pages').then(({ ReportsPage }) => ({ default: ReportsPage })))
-const NotificationsPage = lazy(() => import('./campus-pages').then(({ NotificationsPage }) => ({ default: NotificationsPage })))
-const HeroesPage = lazy(() => import('./campus-heroes').then(({ HeroesPage }) => ({ default: HeroesPage })))
-const AvatarPage = lazy(() => import('./campus-pages').then(({ AvatarPage }) => ({ default: AvatarPage })))
-const SettingsPage = lazy(() => import('./campus-pages').then(({ SettingsPage }) => ({ default: SettingsPage })))
-const InstallSharePage = lazy(() => import('./install-share').then(({ InstallSharePage }) => ({ default: InstallSharePage })))
-const TagManagementPage = lazy(() => import('./personal-tags').then(({ TagManagementPage }) => ({ default: TagManagementPage })))
-const TagFinderPage = lazy(() => import('./personal-tags').then(({ TagFinderPage }) => ({ default: TagFinderPage })))
-const ModerationPage = lazy(() => import('./moderation').then(({ ModerationPage }) => ({ default: ModerationPage })))
-const LocalReviewPage = lazy(() => import('./local-review').then(({ LocalReviewPage }) => ({ default: LocalReviewPage })))
-const HeroCardPage = lazy(() => import('./hero-card').then(({ HeroCardPage }) => ({ default: HeroCardPage })))
-const HeroVerificationPage = lazy(() => import('./hero-card').then(({ HeroVerificationPage }) => ({ default: HeroVerificationPage })))
+const ReportAccess = reportRoutes.component(module => module.ReportAccess)
+const FoundGallery = galleryRoutes.component(module => module.FoundGallery)
+const PublicItem = galleryRoutes.component(module => module.PublicItem)
+const ProfilePage = accountRoutes.component(module => module.ProfilePage)
+const ReportsPage = accountRoutes.component(module => module.ReportsPage)
+const NotificationsPage = accountRoutes.component(module => module.NotificationsPage)
+const HeroesPage = heroRoutes.component(module => module.HeroesPage)
+const AvatarPage = accountRoutes.component(module => module.AvatarPage)
+const SettingsPage = accountRoutes.component(module => module.SettingsPage)
+const InstallSharePage = installRoutes.component(module => module.InstallSharePage)
+const TagManagementPage = tagRoutes.component(module => module.TagManagementPage)
+const TagFinderPage = tagRoutes.component(module => module.TagFinderPage)
+const ModerationPage = moderationRoutes.component(module => module.ModerationPage)
+const LocalReviewPage = reviewRoutes.component(module => module.LocalReviewPage)
+const HeroCardPage = cardRoutes.component(module => module.HeroCardPage)
+const HeroVerificationPage = cardRoutes.component(module => module.HeroVerificationPage)
 
 class RouteBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -73,7 +74,11 @@ function AccountLink() {
 function Header() {
   return (
     <header className="site-header">
-      <Link className="brand" to="/" aria-label="FINN home">FINN</Link>
+      <Link className="brand" to="/" aria-label="FINN home" onClick={(event) => {
+        if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+          window.dispatchEvent(new Event('finn:brand-reveal'))
+        }
+      }}>FINN</Link>
       <span className="campus-label">NECN</span>
       <nav className="header-links" aria-label="Campus and account">
         <Link className="desktop-heroes" to="/campus-heroes">Campus Heroes</Link>
@@ -135,16 +140,20 @@ function FinnShell() {
     if (previousPath.current === path) return
     previousPath.current = path
     window.scrollTo(0, 0)
-    if (heading.current) return heading.current.focus({ preventScroll: true })
     const main = mainContent.current
     if (!main) return
-    main.focus({ preventScroll: true })
+    let focusTarget: HTMLElement = heading.current ?? main
+    focusTarget.focus({ preventScroll: true })
     // The destination may still be loading. Transfer focus only if the user
     // hasn't moved on from the temporary focus target.
     const observer = new MutationObserver(() => {
-      if (!heading.current) return
-      if (document.activeElement === main) heading.current.focus({ preventScroll: true })
-      observer.disconnect()
+      const next = heading.current
+      if (!next || next === focusTarget) return
+      if (document.activeElement === focusTarget || (!focusTarget.isConnected && document.activeElement === document.body)) {
+        next.focus({ preventScroll: true })
+        focusTarget = next
+      } else observer.disconnect()
+      if (!main.querySelector('[data-route-loading]')) observer.disconnect()
     })
     observer.observe(main, { childList: true, subtree: true })
     return () => observer.disconnect()
@@ -183,7 +192,11 @@ function FinnShell() {
           <h1 ref={heading} tabIndex={-1}>{page.title}</h1>
           <p role="status">{page.status || 'This page is unavailable.'}</p>
           <Link className="back-link" to="/"><Icon name="back" />Back to home</Link>
-        </div>}><Suspense fallback={<p role="status">Loading…</p>}>{seminar && !catalogue && path !== '/campus-heroes' && path !== '/help' ? (
+        </div>}><RouteLoading.Provider value={reportKind || heroCard || publicSlug || catalogue || path === '/campus-heroes' ? <div className="destination-content" data-route-loading>
+          <h1 ref={heading} tabIndex={-1}>{page.title}</h1>
+          <p role="status">Loading…</p>
+          <Link className="back-link" to="/"><Icon name="back" />Back to home</Link>
+        </div> : <p role="status" data-route-loading>Loading…</p>}>{seminar && !catalogue && path !== '/campus-heroes' && path !== '/help' ? (
           <div className="destination-content">
             <h1 ref={heading} tabIndex={-1}>{page.title}</h1>
             <p>{page === unknownPage ? page.status : 'This showcase is read-only. Sign-in, reporting and account actions are unavailable.'}</p>
@@ -216,10 +229,11 @@ function FinnShell() {
               : <p>{page.status}</p>}
             <Link className="back-link" to="/"><Icon name="back" />Back to home</Link>
           </div>
-        )}</Suspense></RouteBoundary>}
+        )}</RouteLoading.Provider></RouteBoundary>}
       </main>
       <Footer />
       {home && <Opening />}
+      <BrandReveal />
     </div>
   )
 }

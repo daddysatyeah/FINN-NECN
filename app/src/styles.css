@@ -338,6 +338,8 @@ h1:focus, main:focus { outline: none; }
   from { clip-path: inset(100% 0 0); transform: translateY(.18em); opacity: 0; }
   to { clip-path: inset(0); transform: translateY(0); opacity: 1; }
 }
+.brand-reveal { animation-duration: 700ms; }
+.brand-reveal span { animation-duration: 180ms; }
 @keyframes curtain {
   0%, 39% { transform: translateY(0); }
   100% { transform: translateY(-105%); }

@@ -2,7 +2,7 @@ name: Quality checks
 
 on:
   push:
-    branches: [main, codex/render-free, codex/final-completion]
+    branches: [main, codex/render-free, codex/final-completion, codex/final-release]
   pull_request:
     branches: [main, codex/render-free, codex/final-completion]
   workflow_dispatch:

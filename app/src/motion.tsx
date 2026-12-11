@@ -62,6 +62,23 @@ export function Opening() {
   )
 }
 
+export function BrandReveal() {
+  const [sequence, setSequence] = useState(0)
+  useEffect(() => {
+    const reveal = () => {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setSequence(value => value + 1)
+    }
+    window.addEventListener('finn:brand-reveal', reveal)
+    return () => window.removeEventListener('finn:brand-reveal', reveal)
+  }, [])
+  useEffect(() => {
+    if (!sequence) return
+    const timer = window.setTimeout(() => setSequence(0), 750)
+    return () => window.clearTimeout(timer)
+  }, [sequence])
+  return sequence ? <div key={sequence} className="opening brand-reveal" aria-hidden="true"><span>FINN</span></div> : null
+}
+
 export function LiquidLink({ label, to, outlined = false }: { label: string; to: string; outlined?: boolean }) {
   return (
     <Link

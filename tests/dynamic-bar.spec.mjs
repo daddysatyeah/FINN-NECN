@@ -112,7 +112,7 @@ test('tag save and QR response publish only confirmed feedback', async ({ browse
     await page.route(request, (route) => route.fulfill({ status: 503, json: { error: 'fixture_unavailable' } }))
     await page.getByRole('link', { name: 'Download PNG' }).click()
     await expect(page.getByText('The QR couldn’t be downloaded. Try again.')).toBeVisible()
-    await expect(status(page)).not.toContainText('QR ready')
+    await expect(bar(page)).not.toContainText('QR ready')
     await page.unroute(request)
     const download = page.getByRole('link', { name: 'Download PNG' })
     await expect(download).toBeEnabled()
