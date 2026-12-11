@@ -52,6 +52,14 @@ test('onboarding keeps input after a failed save and only confirms after the ser
   }))
 
   let submits = 0
+  let avatarSaved = false
+  await page.route('**/api/me/profile/overview', route => route.fulfill({ json: { shareHero: false, shareName: false } }))
+  await page.route('**/api/me/profile/avatar', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { avatar: avatarSaved ? 'graduate-female' : null } })
+    expect(route.request().postDataJSON()).toEqual({ selection: 'graduate-female', shareHero: false, shareName: false })
+    avatarSaved = true
+    await route.fulfill({ status: 204 })
+  })
   await page.route('**/api/me/profile', async (route) => {
     const input = route.request().postDataJSON()
     expect(input.fullName).toBe('Browser Fixture')
@@ -65,6 +73,8 @@ test('onboarding keeps input after a failed save and only confirms after the ser
   await expect(page.getByText('Campus details are self-declared.')).toBeVisible()
   await page.getByLabel('Full name').fill('Browser Fixture')
   await page.getByLabel('College roll number').fill('FIXTURE-12')
+  await page.getByRole('radio', { name: 'Female', exact: true }).check()
+  await expect.poll(() => page.locator('.graduation-options img').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0))).toBe(true)
   const save = page.getByRole('button', { name: 'Save profile' })
   await expect(page.locator('html')).toHaveAttribute('data-turnstile-appearance', 'interaction-only')
   await expect(page.locator('html')).toHaveAttribute('data-turnstile-execution', 'default')
@@ -80,5 +90,6 @@ test('onboarding keeps input after a failed save and only confirms after the ser
   await page.evaluate(() => window.finishTestChallenge())
   await save.click()
   await expect(page.getByText('Profile saved.')).toBeVisible()
+  expect(avatarSaved).toBe(true)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })

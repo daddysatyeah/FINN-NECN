@@ -32,7 +32,7 @@ label[data-finn-motion='surface'] > input:is([type='radio'],[type='checkbox']) {
   translate: calc(-1 * var(--finn-x)) calc(-1 * var(--finn-y));
 }
 
-label.avatar-choice[data-finn-motion='surface'] > input { position: absolute; }
+label.graduation-choice[data-finn-motion='surface'] > input { position: absolute; }
 
 [data-finn-motion='surface'][data-finn-active] { transition-duration: 118ms; }
 

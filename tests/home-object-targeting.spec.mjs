@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { startReportingFixture } from './reporting-fixture.mjs'
+
+let fixture
+test.beforeAll(async () => { fixture = await startReportingFixture() })
+test.afterAll(async () => { await fixture?.close() })
 
 test('all six target exclusively, overlap has hysteresis, float continues, and wordmark replays', async ({ browser }) => {
   test.setTimeout(120_000)
@@ -10,9 +15,10 @@ test('all six target exclusively, overlap has hysteresis, float continues, and w
   try {
     const page = await context.newPage()
     recording = page.video()
-    await page.goto('http://127.0.0.1:4173/')
+    await page.goto(fixture.origin)
     await expect(page.locator('.opening')).toHaveCount(0)
     await expect.poll(() => page.locator('.home-object').evaluateAll(nodes => nodes.every(n => Number(n.style.opacity) === 1))).toBe(true)
+    await expect.poll(() => page.locator('.home-object img').evaluateAll(nodes => nodes.length === 6 && nodes.every(n => n.complete && n.naturalWidth > 0 && new URL(n.src).origin === location.origin))).toBe(true)
     const centers = await page.locator('.home-object').evaluateAll(nodes => {
       const root = nodes[0].parentElement.getBoundingClientRect()
       return nodes.map(n => ({ id: n.classList[1], x: root.left + n.offsetLeft, y: root.top + n.offsetTop }))
@@ -24,6 +30,14 @@ test('all six target exclusively, overlap has hysteresis, float continues, and w
       await expect(page.locator(`.${point.id}`)).toHaveAttribute('data-attracted', 'true')
       const face = page.locator(`.${point.id} .home-object-motion`)
       await expect.poll(() => face.evaluate(n => Math.abs(new DOMMatrixReadOnly(getComputedStyle(n).transform).m41))).toBeGreaterThan(12)
+      for (const [dx, dy] of [[90, 0], [-90, 0], [0, 90], [0, -90]]) {
+        await page.mouse.move(point.x + dx, point.y + dy)
+        await expect(page.locator(`.${point.id}`)).toHaveAttribute('data-attracted', 'true')
+        await expect.poll(() => face.evaluate((n, axis) => {
+          const m = new DOMMatrixReadOnly(getComputedStyle(n).transform)
+          return axis === 'x' ? Math.abs(m.m41) : Math.abs(m.m42)
+        }, dx ? 'x' : 'y')).toBeGreaterThan(20)
+      }
       evidence.push({ object: point.id, exclusive: true })
       await page.mouse.move(720, 10, { steps: 10 })
       await expect(page.locator('.home-object[data-attracted]')).toHaveCount(0)

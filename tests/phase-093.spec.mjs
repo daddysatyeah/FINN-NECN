@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import sharp from 'sharp'
 import { accounts, localReviewer, reportInput, samplePhoto, startReportingFixture } from './reporting-fixture.mjs'
-import { privateAvatarPages } from '../server/private-avatar-art.ts'
 
 test.use({ actionTimeout: 10_000 })
 const question = 'What is marked inside the battery cover?'
@@ -27,9 +24,7 @@ async function challenge(context) {
 test('linked guest draft, privacy preview, private answer, coded return and Impact work together', async ({ browser }) => {
   test.setTimeout(85_000)
   const checkAvatars = process.env.FINN_VERIFY_PRIVATE_AVATAR_ART === '1'
-  const pageProvider = checkAvatars ? await privateAvatarPages(process.env.FINN_PRIVATE_AVATAR_ART_DIR
-    ?? join(tmpdir(), 'finn-graduation-avatars')) : undefined
-  const fixture = await startReportingFixture({ localReview: true, pageProvider })
+  const fixture = await startReportingFixture({ localReview: true })
   const mobile = { viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' }
   const finderContext = await browser.newContext(mobile)
   const ownerContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
@@ -94,7 +89,7 @@ test('linked guest draft, privacy preview, private answer, coded return and Impa
     const requestKey = (await saved).request().headers()['idempotency-key']
     await expect(finderPage.getByRole('link', { name: 'Open linked complaint' })).toHaveAttribute('href', new URL(lostUrl).pathname)
     await expect(finderPage.getByText('Item submitted. Under review.')).toBeVisible()
-    if (checkAvatars) await expect(finderPage.locator('.receipt-avatar-ready')).toHaveAttribute('src', '/avatar-art/graduate-male.png')
+    if (checkAvatars) await expect(finderPage.locator('.receipt-avatar-ready')).toHaveAttribute('src', '/avatars/graduate-male.webp')
 
     const held = await (await finderPage.request.get(fixture.origin + '/api/me/moderation')).json()
     const reviewUrl = `${fixture.origin}/api/local-review/photo/${held.cases[0].id}`
@@ -133,9 +128,9 @@ test('linked guest draft, privacy preview, private answer, coded return and Impa
     await ownerPage.getByRole('button', { name: 'Confirm receipt with code' }).click()
     await expect(ownerPage.getByText('Recovered', { exact: true })).toBeVisible()
     if (checkAvatars) {
-      await expect(ownerPage.locator('.receipt-avatar-ready')).toHaveAttribute('src', '/avatar-art/graduate-female.png')
+      await expect(ownerPage.locator('.receipt-avatar-ready')).toHaveAttribute('src', '/avatars/graduate-female.webp')
       await finderPage.reload()
-      await expect(finderPage.locator('.receipt-avatar-ready')).toHaveAttribute('src', '/avatar-art/graduate-male.png')
+      await expect(finderPage.locator('.receipt-avatar-ready')).toHaveAttribute('src', '/avatars/graduate-male.webp')
     }
     await ownerPage.getByText('Recovery timeline', { exact: true }).click()
     await expect(ownerPage.getByText('Claimant confirmed receipt', { exact: true })).toBeVisible()
@@ -144,7 +139,7 @@ test('linked guest draft, privacy preview, private answer, coded return and Impa
     await expect(ownerPage.getByRole('link', { name: 'I found this' })).toHaveCount(0)
     await ownerPage.goto(fixture.origin + '/campus-heroes')
     if (checkAvatars) {
-      await expect(ownerPage.locator('.hero-entry .campus-avatar img')).toHaveAttribute('src', '/avatar-art/graduate-male.png')
+      await expect(ownerPage.locator('.hero-entry .campus-avatar img')).toHaveAttribute('src', '/avatars/graduate-male.webp')
       await expect(ownerPage.locator('.hero-entry')).toHaveText('Campus Hero')
     }
     await expect(ownerPage.getByRole('region', { name: 'FINN Impact' })).toContainText('Items recovered')

@@ -19,7 +19,7 @@ export function QrDownloads({ source, filename, actionsClass, controlClass }: {
     active.current = controller
     const href = event.currentTarget.href
     setBusy(true)
-    setMessage('')
+    setMessage('Preparing QR download…')
     try {
       const response = await fetch(href, { cache: 'no-store', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) })
       const mime = format === 'png' ? 'image/png' : 'image/svg+xml'

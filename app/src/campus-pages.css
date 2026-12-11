@@ -33,15 +33,6 @@
 .avatar-picker { text-align: start; margin-block: 1.35rem; gap: 1.2rem; }
 .avatar-picker fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .avatar-picker legend { padding: 0; margin-block-end: .65rem; font-weight: 750; }
-.avatar-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.5rem, 2vw, .9rem); }
-.avatar-choice { position: relative; display: grid; place-items: center; align-content: center; gap: .75rem;
-  padding: clamp(1.4rem, 3vw, 1.9rem) clamp(.55rem, 2vw, .9rem) .9rem; border: 1.5px solid var(--line);
-  border-radius: 1.2rem; background: var(--white); font-weight: 750; cursor: pointer; }
-.avatar-choice:hover, .avatar-choice:has(input:checked) { border-color: var(--ink); }
-.avatar-choice:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
-.avatar-choice input { position: absolute; inset: .65rem .65rem auto auto; margin: 0; accent-color: var(--ink); }
-.avatar-choice input:focus-visible { outline: none; }
-.avatar-choice img { width: min(100%, 10rem); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: .75rem; }
 .avatar-visibility .campus-check { justify-content: start; font-size: .86rem; }
 .avatar-visibility input { accent-color: var(--ink); }
 .avatar-save { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; }

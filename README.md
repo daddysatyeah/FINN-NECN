@@ -39,6 +39,14 @@ Ask FINN uses Groq on the server for questions in English, Telugu and mixed Telu
 
 ### Engineering
 
+| Layer | Technology |
+| --- | --- |
+| UI | React, TypeScript, React Router, Vite; self-hosted Plus Jakarta Sans |
+| Server and data | Node.js, PostgreSQL restricted roles, Supabase Auth |
+| Media and safety | Cloudinary authenticated media, Turnstile, authorized photo review |
+| AI | Native SigLIP/ONNX retrieval; Groq support with authored FAQ fallback |
+| Sharing | Independently decoded Signature/Compact QR, Web Push, privacy-scoped PWA cache |
+
 ```mermaid
 flowchart LR
     Browser["React, TypeScript and service worker"] -->|Same-origin HTTP| App["Node.js app"]
@@ -79,6 +87,12 @@ To browse the compiled guest UI without credentials, run `npm run preview` and o
 To set up matching on a supported CPU host, run `npm run matching:model`, then `npm run matching:worker` alongside the app. The setup script checks the pinned model files before placing them in the ignored local cache.
 
 ### Project status
+
+The latest approved homepage has six independently floating objects, exclusive cursor attraction and synchronized curtain/wordmark replay. Found Items includes an explicit isolated [sample view](http://127.0.0.1:4173/found-items?demo=1); these examples never affect reports, claims, notifications or recovery totals.
+
+Avatar selection now uses the two original WebPs supplied by the project owner. The optional onboarding picker and avatar settings share the existing saved preference; no gender is inferred. Public recognition still requires consent and verified recovery. Hero exports retain the privacy-safe FINN badge. See [asset provenance](docs/avatar-assets.md) and [current local verification](PHASE_STATUS.md); older private-PNG test instructions are historical.
+
+Homepage objects, avatars and sample gallery photos are same-origin static files. They work with FINN's existing production image CSP; data-image permissions are not required. The cancelled offline draft feature remains removed. Hosted worker/reviewer activation, push receipt and failed AI accuracy gates are operational/release limitations, not features enabled by the screenshots.
 
 | Scope | Evidence and limits |
 | --- | --- |

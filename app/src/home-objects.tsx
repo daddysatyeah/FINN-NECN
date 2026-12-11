@@ -1,19 +1,13 @@
 import { useEffect, useRef } from 'react'
-import airpods from './homepage-assets/airpods-pro.webp?inline'
-import headphones from './homepage-assets/sony-headphones.webp?inline'
-import phone from './homepage-assets/blue-iphone.webp?inline'
-import watch from './homepage-assets/silver-smartwatch.webp?inline'
-import calculator from './homepage-assets/black-calculator.webp?inline'
-import bottle from './homepage-assets/ice-blue-water-bottle.webp?inline'
 import './home-objects.css'
 
 const objects = [
-  { id: 'airpods', src: airpods, width: 409, height: 386, side: -1, period: 6.2, amplitude: 8, phase: .4 },
-  { id: 'headphones', src: headphones, width: 405, height: 473, side: -1, period: 6.6, amplitude: 11, phase: 1.8 },
-  { id: 'calculator', src: calculator, width: 307, height: 479, side: -1, period: 6.2, amplitude: 8, phase: 3.1 },
-  { id: 'phone', src: phone, width: 396, height: 488, side: 1, period: 6.2, amplitude: 8, phase: 2.4 },
-  { id: 'watch', src: watch, width: 393, height: 467, side: 1, period: 6.6, amplitude: 11, phase: 4.2 },
-  { id: 'bottle', src: bottle, width: 300, height: 490, side: 1, period: 6.6, amplitude: 11, phase: 5.5 },
+  { id: 'airpods', src: '/home-objects/airpods-pro.webp', width: 409, height: 386, side: -1, period: 6.2, amplitude: 8, phase: .4 },
+  { id: 'headphones', src: '/home-objects/sony-headphones.webp', width: 405, height: 473, side: -1, period: 6.6, amplitude: 11, phase: 1.8 },
+  { id: 'calculator', src: '/home-objects/black-calculator.webp', width: 307, height: 479, side: -1, period: 6.2, amplitude: 8, phase: 3.1 },
+  { id: 'phone', src: '/home-objects/blue-iphone.webp', width: 396, height: 488, side: 1, period: 6.2, amplitude: 8, phase: 2.4 },
+  { id: 'watch', src: '/home-objects/silver-smartwatch.webp', width: 393, height: 467, side: 1, period: 6.6, amplitude: 11, phase: 4.2 },
+  { id: 'bottle', src: '/home-objects/ice-blue-water-bottle.webp', width: 300, height: 490, side: 1, period: 6.6, amplitude: 11, phase: 5.5 },
 ] as const
 let visited = false
 const entranceOrder = [4, 2, 0, 5, 3, 1]
@@ -133,9 +127,11 @@ export function HomeObjects() {
           const top = state.cy + y - state.h / 2 - 5, bottom = state.cy + y + state.h / 2 + 5
           return left >= 0 && right <= innerWidth && !protectedBoxes.some(b =>
             left < b.right + 24 && right > b.left - 24 && top < b.bottom + 24 && bottom > b.top - 24) &&
-            !states.some(other => other !== state && other.active &&
-              left < other.cx + other.dx + other.w / 2 + 8 && right > other.cx + other.dx - other.w / 2 - 8 &&
-              top < other.cy + other.dy + other.h / 2 + 8 && bottom > other.cy + other.dy - other.h / 2 - 8)
+            // Rounded silhouettes can pass transparent corners without treating
+            // the entire rectangular image box as solid artwork.
+            !states.some(other => other !== state && other.active && Math.hypot(
+              (state.cx + x - other.cx - other.dx) / ((state.w + other.w) / 2 + 13),
+              (state.cy + y - other.cy - other.dy) / ((state.h + other.h) / 2 + 13)) < 1)
         }
         // Limit only the motion envelope, preserving the approved resting layout.
         if (!safe(dx, dy)) {

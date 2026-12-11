@@ -2,11 +2,11 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { Profile, SessionState } from '../../shared/phase-02'
-import { graduationArtwork, graduationAvatars } from '../../shared/graduation-avatars'
 import { noticeTitles } from '../../shared/phase-06'
 import type { ActivityPage, ActivitySection, NoticeFilter, NoticePage, ProfileOverview } from '../../shared/phase-06'
 import { tagManagerPath } from '../../shared/personal-tags'
 import { Avatar } from './avatar'
+import { AvatarChoices } from './avatar-choices'
 import { useAvatarPreference } from './avatar-preference'
 import { Icon } from './Icon'
 import { ProfileAccess, useRead } from './phase-02'
@@ -132,7 +132,7 @@ export function NotificationsPage({ unavailable }: { unavailable: string }) {
   const from = pageOffset(params.get('from'))
   const [refresh, setRefresh] = useState(0)
   const [message, setMessage] = useState('')
-  const result = useRead<NoticePage>(`/api/notifications?filter=${filter}&from=${from}`, refresh)
+  const result = useRead<NoticePage>(`/api/notifications?filter=${filter}&from=${from}`, refresh, true)
 
   async function readNotice(id: string) {
     setMessage('')
@@ -170,8 +170,6 @@ export function NotificationsPage({ unavailable }: { unavailable: string }) {
 
 function AvatarEditor({ profile }: { profile: ProfileOverview }) {
   const { refreshAfterSave } = useAvatarPreference()
-  const art = useRead<{ enabled: boolean }>('/avatar-art/inventory')
-  const showChoices = art.kind === 'available' && art.value.enabled === true
   const [saved, setSaved] = useState({
     selection: profile.avatar?.graduate ?? null,
     shareHero: profile.shareHero,
@@ -206,16 +204,7 @@ function AvatarEditor({ profile }: { profile: ProfileOverview }) {
   }
 
   return <form className="campus-pane avatar-picker" onSubmit={save}>
-    {showChoices && <fieldset className="avatar-choices" aria-label="Choose your avatar" disabled={busy}>
-      <div className="avatar-options">
-        {graduationAvatars.map(({ id, label }) => <label className="avatar-choice" key={id}>
-          <input type="radio" name="avatar" value={id} checked={draft.selection === id}
-            onChange={() => update({ selection: id })} />
-          <img src={graduationArtwork(id)} width="160" height="160" alt="" decoding="async" />
-          <span>{label}</span>
-        </label>)}
-      </div>
-    </fieldset>}
+    <AvatarChoices selection={draft.selection} onChange={selection => update({ selection })} disabled={busy} />
     <fieldset className="avatar-visibility" disabled={busy}>
       <legend>Campus Heroes</legend>
       <label className="campus-check"><input type="checkbox" checked={draft.shareHero} onChange={(event) => {
@@ -227,7 +216,7 @@ function AvatarEditor({ profile }: { profile: ProfileOverview }) {
     </fieldset>
     <div className="avatar-save">
       <button type="submit" className="account-button" disabled={busy || !changed}>
-        {busy ? 'Saving…' : showChoices ? 'Save avatar' : 'Save preferences'}
+        {busy ? 'Saving…' : 'Save avatar'}
       </button>
       {message && <p role="status">{message}</p>}
     </div>

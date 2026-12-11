@@ -18,6 +18,12 @@
 .found-grid a:hover strong { text-decoration: underline; }
 .found-grid a > span { color: var(--muted); font-size: .875rem; align-self: start; }
 .found-grid a > strong { line-height: 1.25; }
+.demo-grid > li { min-width: 0; }
+.demo-grid > li > strong, .demo-grid > li > span { display: block; margin-top: .35rem; }
+.demo-grid > li > span { color: var(--muted); font-size: .875rem; }
+.demo-grid summary { min-height: 2.75rem; align-content: center; cursor: pointer; font-size: .8125rem; }
+.demo-grid details p { font-size: .8125rem; }
+.demo-grid details a { text-decoration: underline; }
 .item-photo {
   min-width: 0; aspect-ratio: 1; overflow: hidden; border-radius: .9rem; display: grid; place-items: center;
   background: var(--soft, #E4E4E0); text-align: center; color: var(--muted);

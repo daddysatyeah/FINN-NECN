@@ -1,0 +1,132 @@
+[
+  {
+    "id": "calc",
+    "name": "Scientific calculator",
+    "description": "Black calculator with a blue-grey keypad.",
+    "location": "ECE classroom, back bench",
+    "photo": {
+      "file": "36912036.jpg",
+      "artist": "Shwangtianyuan",
+      "page": "https://commons.wikimedia.org/wiki/File:Casio_fx-991MS.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "jhumkas",
+    "name": "Silver-tone jhumkas",
+    "description": "Pair with white drops and a small red detail.",
+    "location": "Auditorium, aisle by the side exit",
+    "photo": {
+      "file": "191889913.jpg",
+      "artist": "SpeakingArch",
+      "page": "https://commons.wikimedia.org/wiki/File:Traditional_Chamba_Jhumki.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "bracelet",
+    "name": "Beaded bracelet",
+    "description": "Blue beads with a round charm on the clasp.",
+    "location": "Canteen, table by the side door",
+    "photo": {
+      "file": "133670372.jpg",
+      "artist": "~delta",
+      "page": "https://commons.wikimedia.org/wiki/File:Souvenir_bracelet_from_Navy_Pier,_Chicago,_Illinois.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "black-earbuds",
+    "name": "Black earbuds",
+    "description": "Both buds were next to an open black case.",
+    "location": "Computer lab corridor, end seat",
+    "photo": {
+      "file": "157367586.jpg",
+      "artist": "Chenspec",
+      "page": "https://commons.wikimedia.org/wiki/File:Earfun_wireless_black_headphones,_September_2024_24.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "scrunchies",
+    "name": "Blue crochet scrunchies",
+    "description": "Two matching blue crochet ties.",
+    "location": "Seminar hall, middle row",
+    "photo": {
+      "file": "7618384.jpg",
+      "artist": "Durova",
+      "page": "https://commons.wikimedia.org/wiki/File:Crochet_scrunchies.jpg",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  {
+    "id": "headphones",
+    "name": "Wired headphones",
+    "description": "Dark over-ear headphones with a cable.",
+    "location": "Media lab, end desk",
+    "photo": {
+      "file": "61888742.jpg",
+      "artist": "Lirazelf",
+      "page": "https://commons.wikimedia.org/wiki/File:Headphones_on_desk.jpg",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  {
+    "id": "steel-bottle",
+    "name": "Steel water bottle",
+    "description": "Steel bottle with a patterned side and screw top.",
+    "location": "ECE block, stair landing",
+    "photo": {
+      "file": "113356851.jpg",
+      "artist": "Srini297",
+      "page": "https://commons.wikimedia.org/wiki/File:Metal_water_bottle.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  {
+    "id": "glasses",
+    "name": "Reading glasses",
+    "description": "Dark narrow frame. No case with it.",
+    "location": "Library, desk by the windows",
+    "photo": {
+      "file": "1237188.jpg",
+      "artist": "Dori",
+      "page": "https://commons.wikimedia.org/wiki/File:Reading_glasses.jpg",
+      "licence": "Public domain",
+      "licenceUrl": null
+    }
+  },
+  {
+    "id": "charger",
+    "name": "USB charger",
+    "description": "USB charger with a red-and-black cable.",
+    "location": "Computer lab, window-side sockets",
+    "photo": {
+      "file": "117735327.jpg",
+      "artist": "SD hehua",
+      "page": "https://commons.wikimedia.org/wiki/File:Multi-USB_and_charger.jpg",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0"
+    }
+  },
+  {
+    "id": "umbrella",
+    "name": "Fold-up umbrella",
+    "description": "Dotted folding umbrella with a matching sleeve.",
+    "location": "Administration block, by the door",
+    "photo": {
+      "file": "98706930.jpg",
+      "artist": "Kritzolina",
+      "page": "https://commons.wikimedia.org/wiki/File:Folding_umbrella_01.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  }
+]
