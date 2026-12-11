@@ -1,10 +1,12 @@
 # FINN
 
-**Lost something? Let's get it back.**
+A campus lost-and-found application built for Narayana Engineering College. Students can report missing items, browse found items, submit private ownership evidence and confirm a return.
 
-FINN gives Narayana Engineering College one place to report a missing item, check what has been found, and confirm a return. Finders can report belongings without posting someone’s contact details in a group chat.
+[Hosted application](https://finn-necn.onrender.com) · [Setup](docs/setup.md) · [Project status](PHASE_STATUS.md)
 
-### Product
+The current release is a prototype with hosted staging verification, not an approved campus-wide service.
+
+### Screenshots
 
 <img src="docs/screenshots/home.png" width="800" alt="FINN desktop homepage with Lost and Found actions">
 
@@ -31,7 +33,7 @@ FINN gives Narayana Engineering College one place to report a missing item, chec
 4. **Confirm handover.** The finder and claimant both confirm the return. The app prevents competing claims from completing the same recovery.
 5. **Recognise the finder.** A verified return can earn seven days of Campus Heroes recognition. Public identity and card sharing require consent.
 
-### Intelligence
+### Matching and assistance
 
 FINN runs quantized SigLIP image and text embeddings in a native ONNX worker. The owner-only Match Inspector shows available item photos, supporting signals and conflicting details for possible matches. A similar item still needs independent ownership verification. Evaluation missed the acceptance gate for automatic item-match alerts, so those alerts and public gallery photo search remain disabled. The application labels its deterministic text fallback when the model is unavailable.
 
