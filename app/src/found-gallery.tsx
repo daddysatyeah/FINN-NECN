@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { FormEvent, RefObject } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { PublicReport } from '../../shared/phase-02'
@@ -11,6 +11,13 @@ import './report-action.css'
 import './found-gallery.css'
 
 type Heading = RefObject<HTMLHeadingElement | null>
+const DemoGallery = lazy(() => import('./gallery-demo').then(module => ({ default: module.DemoGallery })))
+export function FoundGallery(props: { unavailable: string; heading: Heading }) {
+  const [params] = useSearchParams()
+  return params.get('demo') === '1'
+    ? <Suspense fallback={<p role="status">Loading sample items…</p>}><DemoGallery heading={props.heading} /></Suspense>
+    : <LiveGallery {...props} />
+}
 const imagePath = (slug: string, ordinal: number) => `/api/public/reports/${slug}/photo-${ordinal}`
 const eventLabels = { initial_custody: 'Finder reported custody', custody_reviewed: 'Custody updated by finder', recovered: 'Returned' }
 
@@ -33,7 +40,7 @@ function ItemPhoto({ src, alt, preview, loading = false }: {
   </div>
 }
 
-export function FoundGallery({ unavailable, heading }: { unavailable: string; heading: Heading }) {
+function LiveGallery({ unavailable, heading }: { unavailable: string; heading: Heading }) {
   const [params, change] = useSearchParams()
   const filters = new URLSearchParams()
   const q = params.get('q') ?? ''
@@ -47,6 +54,18 @@ export function FoundGallery({ unavailable, heading }: { unavailable: string; he
   const result = useRead<GalleryPage>(`/api/found/gallery${query ? '?' + query : ''}`, retry)
   const [showPhotoState, setPhotoState] = useState(false)
 
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') setRetry((value) => value + 1) }
+    window.addEventListener('finn:report-published', refresh)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.removeEventListener('finn:report-published', refresh)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const text = String(new FormData(event.currentTarget).get('q') ?? '').trim()
@@ -59,6 +78,7 @@ export function FoundGallery({ unavailable, heading }: { unavailable: string; he
   return <div className="item-page">
     <Link className="item-back" to="/" aria-label="Back to home"><Icon name="back" /></Link>
     <h1 ref={heading} tabIndex={-1}>Found items</h1>
+    <Link className="item-text-button" to="?demo=1">View sample items</Link>
     {result.kind !== 'unavailable' && <>
       <form className="gallery-search" role="search" onSubmit={search}>
         <input key={q} type="search" name="q" aria-label="Search found items" placeholder="Search items" defaultValue={q} maxLength={100} />
@@ -89,7 +109,7 @@ export function FoundGallery({ unavailable, heading }: { unavailable: string; he
             <ul className="found-grid">
               {result.value.items.map((item) => <li key={item.slug}>
                 <Link to={`/reports/${item.slug}`}>
-                  <ItemPhoto key={item.photoOrdinal} src={item.photoOrdinal === null ? null : imagePath(item.slug, item.photoOrdinal) + '?size=thumb'} alt="" />
+                  <ItemPhoto key={`${item.slug}:${item.photoOrdinal}`} src={item.photoOrdinal === null ? null : imagePath(item.slug, item.photoOrdinal) + '?size=thumb'} alt="" />
                   <strong>{item.name}</strong><span>{item.custody}</span>
                 </Link>
               </li>)}
@@ -108,7 +128,7 @@ function FoundDetail({ report, heading, reload }: { report: PublicReport; headin
   return <>
     <div className="found-detail">
       <div className="detail-visual">
-        <ItemPhoto key={active} loading={journey.kind === 'loading'}
+        <ItemPhoto key={`${report.slug}:${active}`} loading={journey.kind === 'loading'}
           src={active === undefined ? null : imagePath(report.slug, active)}
           preview={active === undefined ? undefined : imagePath(report.slug, active) + '?size=thumb'}
           alt={report.name ?? 'Found item'} />

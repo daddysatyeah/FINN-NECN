@@ -5,7 +5,6 @@ import { connectDatabase } from './database.ts'
 import { cloudinaryPrivate, supabaseGoogle, turnstile } from './providers.ts'
 import { createStore } from './store.ts'
 import { servePage } from './static.ts'
-import { configuredPush } from './push-transport.ts'
 import { groqSupport } from './support-provider.ts'
 import { optionalPrivateKey } from './session-renewal.ts'
 import { renderRuntime, rejectRenderTestKeys } from './render-runtime.ts'
@@ -60,7 +59,8 @@ async function start() {
   const ca = caPath ? await readFile(caPath, 'utf8')
     .catch(() => { throw new Error('SUPABASE_CA_CERT_PATH could not be read.') }) : undefined
 
-  const push = configuredPush(process.env)
+  // This UI-only release preserves the live disabled push state. Saved VAPID
+  // settings must not activate subscriptions before a delivery worker is ready.
   const supportKey = process.env.GROQ_API_KEY?.trim()
   const { database: db, close } = await connectDatabase(connectionString, ca)
   if (renewalKey) {
@@ -77,7 +77,7 @@ async function start() {
   const app = createApp({ origin, store: createStore(db), google: supabaseGoogle(provider.origin, publishableKey),
     turnstileSiteKey, verifyChallenge, media, rateSecret, proxyKey, renewalKey,
     ...(render ? { renderClientAddress } : {}),
-    servePage: (url, request, response) => servePage(url, request, response, origin), pushPublicKey: push?.publicKey,
+    servePage: (url, request, response) => servePage(url, request, response, origin),
     supportProvider: supportKey ? groqSupport(supportKey) : undefined })
   const server = createServer({ headersTimeout: 10_000, requestTimeout: 30_000 }, app)
   server.on('error', () => {

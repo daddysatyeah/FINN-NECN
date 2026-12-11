@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useDynamicOutcome } from './dynamic-feedback'
 import type { DynamicOutcome } from './dynamic-feedback'
 import './dynamic-bar.css'
+import { RouteLoading, supportRoutes } from './route-assets'
 
-export const SupportHelp = lazy(() => import('./support').then((module) => ({ default: module.SupportHelp })))
+export const SupportHelp = supportRoutes.component(module => module.SupportHelp)
 
 const paths = {
   plus: 'M6 10h8m-4-4v8',
@@ -143,7 +144,7 @@ export function DynamicBar() {
         <button type="button" ref={dismiss} aria-label="Close support" onClick={closePanel}><Glyph name="close" /></button>
       </div>
       <div className="dyn-panel-body">
-        {open && <Suspense fallback={<p role="status">Loading support…</p>}><SupportHelp /></Suspense>}
+        {open && <RouteLoading.Provider value={<p role="status">Loading support…</p>}><SupportHelp /></RouteLoading.Provider>}
       </div>
     </dialog>
   </>

@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { Profile, SessionState } from '../../shared/phase-02'
+import type { GraduationAvatar } from '../../shared/graduation-avatars'
+import type { ProfileOverview } from '../../shared/phase-06'
+import { AvatarChoices } from './avatar-choices'
+import { useAvatarPreference } from './avatar-preference'
 import { Icon } from './Icon'
 import { useRead } from './use-read'
 import './phase-02.css'
@@ -104,6 +108,8 @@ export function TurnstileChallenge({ siteKey, action, onToken }: {
 
 function MemberProfile({ session, onSaved }: { session: Extract<SessionState, { kind: 'member' }>; onSaved?: (profile: Profile) => void }) {
   const navigate = useNavigate()
+  const { selection, refreshAfterSave } = useAvatarPreference()
+  const [avatar, setAvatar] = useState<GraduationAvatar | undefined>(undefined)
   const [token, setToken] = useState<string | null>(null)
   const [challengeVersion, setChallengeVersion] = useState(0)
   const [message, setMessage] = useState('')
@@ -113,11 +119,13 @@ function MemberProfile({ session, onSaved }: { session: Extract<SessionState, { 
     event.preventDefault()
     if (busy || !token) return
     const input = new FormData(event.currentTarget)
+    let profileConfirmed = false
     setBusy(true)
     setMessage('')
     try {
       const response = await fetch('/api/me/profile', {
         method: 'PUT',
+        signal: AbortSignal.timeout(30_000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fullName: input.get('fullName'), rollNumber: input.get('rollNumber'), challengeToken: token }),
       })
@@ -134,13 +142,30 @@ function MemberProfile({ session, onSaved }: { session: Extract<SessionState, { 
       if (saved.campusVerified !== false || typeof saved.fullName !== 'string' || typeof saved.rollNumber !== 'string') {
         throw new Error()
       }
+      profileConfirmed = true
+      if (avatar !== undefined && avatar !== selection) {
+        // Keep the account's existing public-sharing consent unchanged.
+        const overview = await fetch('/api/me/profile/overview', { cache: 'no-store', signal: AbortSignal.timeout(12_000) })
+        if (!overview.ok) throw new Error()
+        const preferences: ProfileOverview = await overview.json()
+        if (typeof preferences.shareHero !== 'boolean' || typeof preferences.shareName !== 'boolean') throw new Error()
+        const result = await fetch('/api/me/profile/avatar', {
+          method: 'PUT', signal: AbortSignal.timeout(12_000), headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ selection: avatar, shareHero: preferences.shareHero, shareName: preferences.shareName }),
+        })
+        if (result.status !== 204) {
+          setMessage('Profile saved. Your avatar couldn’t be saved. Try again.')
+          return
+        }
+        refreshAfterSave()
+      }
       if (session.nextPath !== '/profile') navigate(session.nextPath)
       else {
         setMessage('Profile saved.')
         onSaved?.(saved)
       }
     } catch {
-      setMessage('Your profile could not be saved. Try again.')
+      setMessage(profileConfirmed ? 'Profile saved. Avatar save was not confirmed. Try again.' : 'Your profile could not be saved. Try again.')
     } finally {
       setToken(null)
       setChallengeVersion((value) => value + 1)
@@ -168,6 +193,7 @@ function MemberProfile({ session, onSaved }: { session: Extract<SessionState, { 
         defaultValue={session.profile?.fullName} /></label>
       <label>College roll number<input name="rollNumber" required maxLength={40}
         defaultValue={session.profile?.rollNumber} /></label>
+      <AvatarChoices selection={avatar ?? selection} onChange={setAvatar} disabled={busy} />
       <TurnstileChallenge key={challengeVersion} action="profile" siteKey={session.turnstileSiteKey} onToken={setToken} />
       <button type="submit" className="account-button" disabled={!token || busy}>Save profile</button>
       <button type="button" className="account-signout" disabled={busy} onClick={signOut}>Sign out</button>

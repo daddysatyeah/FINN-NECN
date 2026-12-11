@@ -10,6 +10,8 @@ const assetMime: Record<string, string> = {
   woff2: 'font/woff2',
   txt: 'text/plain; charset=utf-8',
   png: 'image/png',
+  webp: 'image/webp',
+  jpg: 'image/jpeg',
   webmanifest: 'application/manifest+json; charset=utf-8',
 }
 
@@ -18,7 +20,7 @@ export async function servePage(url: URL, request: IncomingMessage, response: Se
   const path = url.pathname
   if (path.startsWith('/avatar-art/')) throw new HttpError(404, 'not_found')
   const fingerprinted = /^\/assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(path)
-  const asset = fingerprinted || /^\/(?:fonts\/(?:plus-jakarta-sans-latin\.woff2|OFL\.txt)|finn-push\.js|manifest\.webmanifest|icons\/finn-(?:192|512|maskable-192|maskable-512)\.png)$/.test(path)
+  const asset = fingerprinted || /^\/(?:home-objects\/(?:airpods-pro|sony-headphones|blue-iphone|silver-smartwatch|black-calculator|ice-blue-water-bottle)\.webp|gallery-demo\/[0-9]+\.jpg|avatars\/graduate-(?:male|female)\.webp|fonts\/(?:plus-jakarta-sans-latin\.woff2|OFL\.txt)|finn-push\.js|manifest\.webmanifest|icons\/finn-(?:192|512|maskable-192|maskable-512)\.png)$/.test(path)
   if (!asset && !/^\/[A-Za-z0-9/_-]*$/.test(path)) throw new HttpError(404, 'not_found')
 
   const filename = asset ? path.slice(1) : 'index.html'

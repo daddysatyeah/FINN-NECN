@@ -10,5 +10,5 @@ export function isGraduationAvatar(value: unknown): value is GraduationAvatar {
 }
 
 export function graduationArtwork(avatar: GraduationAvatar) {
-  return `/avatar-art/${avatar}.png`
+  return `/avatars/${avatar}.webp`
 }

@@ -6,7 +6,7 @@
 }
 .support-shortcuts button[aria-pressed="true"] { color: var(--white); background: var(--ink); }
 .support-answer:empty { display: none; }
-.support-answer p { margin: 0; line-height: 1.5; }
+.support-answer p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
 .support-answer h3 { font-size: .95rem; margin: 0 0 .3rem; }
 .support-answer a, .moderation-list a { text-decoration: underline; }
 .support-ask { display: flex; min-width: 0; gap: .4rem; }
