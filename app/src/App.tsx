@@ -1,4 +1,4 @@
-import { Component, useEffect, useLayoutEffect, useRef } from 'react'
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, NavLink, useLocation } from 'react-router'
 import { Icon } from './Icon'
@@ -12,6 +12,7 @@ import { tagFinderPath, tagManagerPath } from '../../shared/personal-tags'
 import { RouteLoading, reportRoutes, galleryRoutes, accountRoutes, heroRoutes, installRoutes, tagRoutes, moderationRoutes, reviewRoutes, cardRoutes } from './route-assets'
 
 const ReportAccess = reportRoutes.component(module => module.ReportAccess)
+const HomeObjects = lazy(() => import('./home-objects').then(module => ({ default: module.HomeObjects })))
 const FoundGallery = galleryRoutes.component(module => module.FoundGallery)
 const PublicItem = galleryRoutes.component(module => module.PublicItem)
 const ProfilePage = accountRoutes.component(module => module.ProfilePage)
@@ -175,6 +176,7 @@ function FinnShell() {
           : campusPage ? 'destination campus-page' : 'destination'} tabIndex={-1}>
         {home ? (
           <>
+            <Suspense fallback={null}><HomeObjects /></Suspense>
             <div className="home-content">
               <h1 ref={heading} tabIndex={-1}><span>Lost</span>{' '}<span>something?</span></h1>
               <p className="subtitle">Let's get it back.</p>

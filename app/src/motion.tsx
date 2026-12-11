@@ -3,16 +3,11 @@ import { Link } from 'react-router'
 import { Icon } from './Icon'
 import { isStandalone, queueFinnWorker } from './pwa'
 
-const openingKey = 'finn:opening-seen'
 let seenDuringVisit = false
 
 function shouldShowOpening() {
   if (seenDuringVisit || isStandalone() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  try {
-    return !window.localStorage.getItem(openingKey)
-  } catch {
-    return true
-  }
+  return true
 }
 
 export function Opening() {
@@ -20,11 +15,6 @@ export function Opening() {
 
   useEffect(() => {
     seenDuringVisit = true
-    try {
-      window.localStorage.setItem(openingKey, '1')
-    } catch {
-      // Storage may be disabled. This page still remembers the visit in memory.
-    }
   }, [])
 
   useEffect(() => {

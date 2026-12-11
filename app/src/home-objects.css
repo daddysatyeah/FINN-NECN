@@ -1,0 +1,27 @@
+.home { position: relative; }
+.home-objects { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
+.home-object { position: absolute; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
+.home-object-motion { will-change: transform; }
+.home-object img { display: block; width: 100%; height: auto; object-fit: contain; pointer-events: none; }
+.object-airpods { left: 18%; top: 26%; width: clamp(90px, 7.78vw, 138px); }
+.object-headphones { left: 9%; top: 48%; width: clamp(120px, 10.42vw, 175px); }
+.object-calculator { left: 21%; top: 78%; width: clamp(74px, 6.25vw, 108px); }
+.object-phone { left: 82%; top: 26%; width: clamp(96px, 8.33vw, 142px); }
+.object-watch { left: 91%; top: 48%; width: clamp(90px, 7.78vw, 130px); }
+.object-bottle { left: 79%; top: 78%; width: clamp(74px, 6.25vw, 106px); }
+@media (768px <= width < 1280px) {
+  .object-airpods { left: 12%; width: 80px; }
+  .object-headphones { left: 9%; width: 102px; }
+  .object-calculator { left: 15%; width: 66px; }
+  .object-phone { left: 88%; width: 84px; }
+  .object-watch { left: 91%; width: 78px; }
+  .object-bottle { left: 85%; width: 66px; }
+}
+@media (width < 768px) {
+  .home-object { display: none; }
+  .object-airpods { display: block; left: 18%; top: 85%; width: 66px; }
+  .object-phone { display: block; left: 82%; top: 85%; width: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-object-motion { will-change: auto; }
+}

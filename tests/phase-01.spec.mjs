@@ -71,7 +71,7 @@ for (const { width, height, mobile } of viewports) {
   })
 }
 
-test('first visit shows the curtain and returning visits skip it', async ({ page }) => {
+test('document startup replays the curtain on reload while internal navigation skips it', async ({ page }) => {
   await page.addInitScript(() => {
     const observer = new MutationObserver(() => {
       const showing = document.querySelector('.opening')
@@ -90,7 +90,8 @@ test('first visit shows the curtain and returning visits skip it', async ({ page
   expect(duration).toBeLessThan(1880)
   expect(duration).toBeGreaterThan(1400)
   await page.reload()
-  await expect(opening).toHaveCount(0)
+  await expect(opening).toBeVisible()
+  await expect(opening).toHaveCount(0, { timeout: 2200 })
   await expect(page.getByRole('heading', { name: 'Lost something?' })).toBeVisible()
 })
 
